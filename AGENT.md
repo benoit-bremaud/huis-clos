@@ -74,7 +74,7 @@ huis-clos/
 2. Créer une branche temporaire depuis `main`
 3. Développer et committer (convention Angular)
 4. Pousser et créer une Pull Request
-5. Obtenir les validations (CI + Copilot Review)
+5. Obtenir les validations (CI locale : `just check`, puis `mise x -- just gate` sur le head)
 6. Merger via Squash
 7. Supprimer la branche temporaire
 
@@ -89,11 +89,10 @@ type/issueId-kebab-description
 - `docs/` - Documentation uniquement
 - `refactor/` - Refactorisation de code
 - `test/` - Ajout/modification de tests
-- `build/` - Configuration build/CI
+- `build/` - Configuration build
+- `ci/` - CI locale (justfile, lefthook)
 - `chore/` - Tâches de maintenance
 - `perf/` - Optimisation performance
-- `style/` - Formatage de code sans changement logique
-- `revert/` - Reversion de commit
 
 **Exemples valides :**
 ```
@@ -117,7 +116,7 @@ type(scope): subject
 type(scope)!: subject      # breaking change, avec un footer BREAKING CHANGE:
 ```
 
-**Types autorisés :** `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`
+**Types autorisés :** `feat|fix|docs|chore|refactor|test|ci|build|perf`
 
 **Scopes recommandés (extensibles) :**
 - `auth` - Authentification
@@ -247,9 +246,7 @@ Closes #42
 
 ## Checklist
 - [ ] Tests unitaires ajoutés/mis à jour
-- [ ] Tests passent (`npm run test`)
-- [ ] Build réussi (`npm run build`)
-- [ ] Lint passent (`npm run lint`)
+- [ ] CI locale verte (`mise x -- just check`)
 - [ ] Documentation mise à jour
 - [ ] Pas de texte hardcodé (i18n respecté)
 - [ ] Commit messages respectent la convention
@@ -289,21 +286,11 @@ docs(contributing): add branching policy
 
 ### 6.2 Commandes de Validation
 ```bash
-# Lint
-npm run lint
-
-# TypeScript
-npm run typecheck
-
-# Tests
-npm run test
-npm run test:coverage
-
-# Build
-npm run build
-
-# Tout ensemble
-npm run quality
+mise x -- just lint       # ESLint + typos
+mise x -- just typecheck  # TypeScript
+mise x -- just test       # Jest avec couverture (seuil 80 %)
+mise x -- just build      # Build
+mise x -- just check      # Tout ensemble (L1, aussi au pre-push)
 ```
 
 ### 6.3 Couverture de Tests
@@ -315,8 +302,8 @@ npm run quality
 ## 7. Revue de Code
 
 ### 7.1 Processus de Revue
-1. **Copilot Review** : Analyse automatique obligatoire
-2. **Checks CI** : Tous les checks doivent être verts
+1. **Revue locale** : revue adversariale avant chaque push
+2. **CI locale** : `mise x -- just gate` vert et attesté (statut `gate`) avant le merge
 3. **Review humaine** : Optionnelle (selon les paramètres GitHub)
 
 ### 7.2 Auto-Review par l'Agent
@@ -337,10 +324,9 @@ Avant de soumettre une PR, l'agent doit vérifier :
 En cas d'urgence critique, une exception est autorisée :
 
 1. Créer l'issue (si pas déjà faite)
-2. Créer la branche `hotfix/issueId-description`
+2. Créer la branche `fix/issueId-description`
 3. Faire les modifications minimales
-4. Merger directement (commit conventionnel)
-5. **OBLIGATOIRE** : Créer une PR de régularisation après coup
+4. Ouvrir la PR, `mise x -- just gate`, puis `mise x -- just merge <n>` (aucun merge direct)
 
 ### 8.2 Format Hotfix
 ```
@@ -485,8 +471,9 @@ git fetch --prune
 # Installer les dépendances
 pnpm install
 
-# Installer les hooks Husky
-pnpm prepare
+# Outils épinglés et hooks git (lefthook)
+mise install
+mise x -- just setup
 ```
 
 ### 14.2 Développement
@@ -500,10 +487,8 @@ pnpm dev:mobile
 # Backend uniquement
 pnpm dev:backend
 
-# Lancer les tests
-pnpm test
-pnpm test:watch
-pnpm test:coverage
+# Lancer les tests (avec couverture)
+mise x -- just test
 
 # Lancer le lint
 pnpm lint
@@ -530,8 +515,7 @@ pnpm build
 ### 15.2 Outils
 - [ESLint](https://eslint.org/)
 - [Prettier](https://prettier.io/)
-- [Husky](https://typicode.github.io/husky/)
-- [Commitlint](https://commitlint.js.org/)
+- [just](https://just.systems/), [lefthook](https://lefthook.dev/), [mise](https://mise.jdx.dev/)
 
 ---
 

@@ -1,0 +1,10 @@
+# typos has no French dictionary (skill local-ci, Gotchas): French files are excluded until they
+# are translated (#59 for AGENT.md), and the project name is allowed.
+[files]
+extend-exclude = ["AGENT.md", "README.md", "apps/mobile/src/locales/fr/"]
+
+[default.extend-words]
+clos = "clos"
+
+[default]
+extend-ignore-re = ["Bienvenue sur Huis Clos"] # CONTRIBUTING.md: the hardcoded-string counter-example

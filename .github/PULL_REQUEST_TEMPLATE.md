@@ -35,9 +35,7 @@ Closes #
 ## Checklist
 
 - [ ] Unit tests added/updated
-- [ ] Tests pass (`npm run test`)
-- [ ] Build successful (`npm run build`)
-- [ ] Lint passes (`npm run lint`)
+- [ ] Local CI green (`mise x -- just check`: lint, typecheck, tests with coverage, build, security)
 - [ ] Documentation updated
 - [ ] No hardcoded text (i18n respected)
 - [ ] Commit messages follow conventional commit format

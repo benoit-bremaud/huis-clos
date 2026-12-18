@@ -16,10 +16,8 @@ Navigate to: **Settings → Branches → Add rule**
 
 - [ ] **Require status checks to pass before merging**
   - [ ] **Require branches to be up to date before merging**: Enabled
-  - [ ] Add required status checks:
-    - [ ] `Validate Branch Name`
-    - [ ] `Validate Commit Messages`
-    - [ ] `Validate PR Title`
+  - [ ] Add required status check: `gate` (commit status written by `just gate`, local CI; no
+    GitHub Actions workflow exists)
 
 - [ ] **Require signed commits**: Optional (recommended for security)
 - [ ] **Allow force pushes**: Disabled
@@ -37,7 +35,7 @@ If using Rule Sets (recommended for organization):
    - **Require pull request**: Enabled
    - **Required reviewers**: 0 (optional)
    - **Check required status**: Enabled
-     - Add workflows from `.github/workflows/`
+     - Add the `gate` status check
 
 ## Pull Request Settings
 
@@ -67,16 +65,6 @@ Navigate to: **Settings → Security → Secret scanning**
 - [ ] **Enable secret scanning**: Enabled
 - [ ] **Enable push protection**: Enabled
 
-## Copilot Settings (for Code Review)
-
-Navigate to: **Settings → Code security and analysis**
-
-### GitHub Copilot
-
-- [ ] **Enable GitHub Copilot**: Enabled
-- [ ] **Enable Copilot for code review**: Enabled
-  - [ ] **Set review assignment rules**: `benoit-bremaud` as reviewer
-
 ## Issue Settings
 
 Navigate to: **Settings → Issues**
@@ -89,9 +77,7 @@ Navigate to: **Settings → Issues**
 
 ### Auto-assign
 
-Install and configure **Probot Auto Assign** app or use GitHub Actions:
-
-Recommended action: `actions/stale` for issue/PR management
+Install and configure the **Probot Auto Assign** app, or assign by hand (no GitHub Actions, see above).
 
 ## Labels Management
 
@@ -145,7 +131,6 @@ Create the following labels in **Issues → Labels**:
 | Auto-delete branches | ✅ Enabled |
 | Branch protection (main) | ✅ Enabled |
 | Status checks | ✅ Required |
-| Copilot review | ✅ Required |
 | Secret scanning | ✅ Enabled |
 
 ## Quick Links
@@ -153,7 +138,6 @@ Create the following labels in **Issues → Labels**:
 - Repository Settings: `https://github.com/benoit-bremaud/huis-clos/settings`
 - Branch Protection: `https://github.com/benoit-bremaud/huis-clos/settings/branches`
 - Rules: `https://github.com/benoit-bremaud/huis-clos/settings/rules`
-- Actions: `https://github.com/benoit-bremaud/huis-clos/actions`
 - Issues: `https://github.com/benoit-bremaud/huis-clos/issues`
 
 ---

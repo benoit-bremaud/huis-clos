@@ -18,9 +18,10 @@
 
 ### Prerequisites
 
-- Node.js 20+
-- pnpm 8+
-- Git
+- [mise](https://mise.jdx.dev/) (pins Node.js, pnpm and every CI tool in `mise.toml`)
+- Git, with SSH commit signing for the gate attestation, and `ssh-keygen`
+- [`gh`](https://cli.github.com/), logged in (`just check` reads the pull request title)
+- `sonar-scanner` and a `SONAR_TOKEN` for the self-hosted SonarQube (`just gate` only)
 
 ### Setting Up Development Environment
 
@@ -29,11 +30,9 @@
 git clone https://github.com/benoit-bremaud/huis-clos.git
 cd huis-clos
 
-# Install dependencies
-pnpm install
-
-# Install Husky hooks
-pnpm prepare
+# Toolchain, dependencies and git hooks (lefthook)
+mise install
+mise x -- just setup
 ```
 
 ### Running the Project
@@ -48,8 +47,8 @@ pnpm dev:mobile
 # Backend only
 pnpm dev:backend
 
-# Run tests
-pnpm test
+# Run tests with coverage (skips the packages listed in no_tests_yet)
+mise x -- just test
 
 # Lint
 pnpm lint
@@ -71,8 +70,8 @@ pnpm build
 3. Create a feature branch following naming conventions
 4. Develop and commit following conventions
 5. Push and create a Pull Request
-6. Pass all validations (CI + Copilot Review)
-7. Merge via Squash
+6. Pass the local CI: `just check` on every push, then `mise x -- just gate` on the pushed head
+7. Merge via Squash with `mise x -- just merge <pr>` (refused without the gate attestation)
 8. Delete the temporary branch
 
 ### 2. Creating an Issue
@@ -186,8 +185,7 @@ type/issueId-kebab-description
 - `build/` - Build configuration
 - `chore/` - Maintenance tasks
 - `perf/` - Performance optimization
-- `style/` - Code formatting
-- `revert/` - Commit reversion
+- `ci/` - Local CI and tooling
 
 **Examples:**
 ```
@@ -203,9 +201,12 @@ type(scope): subject
 type(scope)!: subject      # breaking change, with a BREAKING CHANGE: footer
 ```
 
-**Allowed types:** `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`
+**Allowed types:** `feat|fix|docs|chore|refactor|test|ci|build|perf`
 
-**Recommended scopes:** `auth`, `profile`, `chat`, `contacts`, `notification`, `i18n`, `infra`, `docs`, `ci`, `mobile`, `backend`, `shared`, `api`
+**Scope:** optional and open (lowercase, e.g. `crypto`, `relay`, `mobile`, `backend`, `shared`).
+
+One script checks the format everywhere: `scripts/check-commit-msg.sh` (commit-msg hook, every
+commit of the branch and the pull request title in `just check`).
 
 **Examples:**
 ```
@@ -214,9 +215,7 @@ fix(profile): resolve avatar upload timeout error
 docs(contributing): add branching policy documentation
 ```
 
-**Message length:**
-- Subject: Max 72 characters
-- Body: Max 100 characters per line
+**Subject:** imperative, no final period, aim for 72 characters, 100 at most.
 
 ### Pull Request Title
 
@@ -241,20 +240,34 @@ After squash merge:
 | Unit Tests | Required | **BLOCKING** |
 | Lint (ESLint) | Required | **BLOCKING** |
 | TypeScript Build | Required | **BLOCKING** |
-| Coverage | Minimum 80% | **BLOCKING** |
+| Coverage | Minimum 80% (Jest `coverageThreshold`, all sources) | **BLOCKING** |
 
 ### Running Tests
 
 ```bash
-# All tests
-pnpm test
+# All tested packages, with coverage and the 80 % floor
+mise x -- just test
 
-# Watch mode
-pnpm test:watch
-
-# Coverage report
-pnpm test:coverage
+# One package, watch mode
+pnpm --filter huis-clos-backend run test:watch
 ```
+
+### Local CI
+
+No GitHub Actions: every check runs on your machine (`justfile`, `lefthook.yml`).
+
+| Tier | Command | When | Runs |
+|------|---------|------|------|
+| L0 | `just fast` | pre-commit hook | gitleaks, ESLint and typos on the staged files |
+| L1 | `just check` | pre-push hook | frozen-lockfile install, wiring tests, lint, typos, typecheck, tests with coverage, build, Semgrep CE, osv-scanner, gitleaks on the full history, branch / commit / PR title conventions |
+| L2 | `mise x -- just gate` | before every merge, on the pushed head | `just check` + SonarQube quality gate on the clean HEAD, then the signed attestation on the head SHA |
+
+- A package with no test suite yet is listed in `no_tests_yet` (justfile) with its issue; the gate
+  prints it on every run and fails once that package gains a test, so the entry must go.
+- Known dependency advisories are waived in `osv-scanner.toml` until 2027-01-31 (#66); any new one
+  fails `just check`.
+- `just gate` has no doc-coverage counter (#68) nor E2E/smoke suite (#67) yet: it prints a
+  `WARNING … not run` line for each, so every merge asks the owner until both land.
 
 ### Writing Tests
 

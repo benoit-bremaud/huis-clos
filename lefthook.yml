@@ -1,0 +1,21 @@
+# Git hooks (skill local-ci, #58): L0 on commit, L1 on push. Install: `just setup`.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: secrets
+      run: mise x -- gitleaks git --staged --redact --no-banner .
+    - name: lint
+      run: mise x -- pnpm exec eslint {staged_files}
+      glob: "*.{js,ts,tsx}"
+    - name: typos
+      run: mise x -- typos --force-exclude {staged_files}
+
+commit-msg:
+  jobs:
+    - name: conventional commit subject
+      run: sh scripts/check-commit-msg.sh {1}
+
+pre-push:
+  jobs:
+    - name: just check (L1)
+      run: mise x -- just check

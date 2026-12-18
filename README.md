@@ -26,11 +26,9 @@ Périmètre et phases : [docs/mvp-scope.md](docs/mvp-scope.md) · Diagrammes : [
 git clone https://github.com/benoit-bremaud/huis-clos.git
 cd huis-clos
 
-# Installer les dépendances
-pnpm install
-
-# Installer les hooks Husky
-pnpm prepare
+# Outils épinglés (mise), dépendances et hooks git (lefthook)
+mise install
+mise x -- just setup
 
 # Lancer le développement
 pnpm dev
@@ -69,7 +67,7 @@ pnpm dev
 - ✅ Lint (ESLint)
 - ✅ Tests unitaires (80% coverage minimum)
 - ✅ Build TypeScript réussi
-- ✅ Validation Copilot Review
+- ✅ `mise x -- just gate` vert et attesté sur le head, merge par `mise x -- just merge <pr>` (CI locale, voir CONTRIBUTING.md)
 
 ## Commandes Utiles
 
@@ -82,10 +80,8 @@ pnpm dev:backend  # Backend uniquement
 # Qualité
 pnpm lint         # Linting
 pnpm typecheck    # Vérification TypeScript
-pnpm test         # Tests unitaires
-pnpm test:watch   # Tests en watch mode
-pnpm test:coverage # Couverture de tests
-pnpm quality      # Tout ensemble (lint + test + build)
+mise x -- just test  # Tests et couverture (seuil 80 %)
+mise x -- just check # CI locale complète (aussi lancée au push)
 
 # Build
 pnpm build        # Build complet
