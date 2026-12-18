@@ -260,7 +260,7 @@ Closes #42
 ```
 
 ### 5.3 Titre de PR
-**Format obligatoire :** `type(scope): subject`
+**Format obligatoire :** `type(scope): subject` (ou `type(scope)!: subject` pour un breaking change, voir §3.3)
 
 **Exemples :**
 ```
@@ -540,8 +540,8 @@ pnpm build
 | Élément | Format | Exemple |
 |---------|--------|---------|
 | Branche | `type/issueId-description` | `feat/42-add-auth` |
-| Commit | `type(scope): subject` | `feat(auth): add login` |
-| PR Title | `type(scope): subject` | `feat(auth): implement login` |
+| Commit | `type(scope): subject` (`!` avant `:` pour un breaking change) | `feat(auth): add login` |
+| PR Title | `type(scope): subject` (`!` avant `:` pour un breaking change) | `feat(auth): implement login` |
 | Issue | Template `.github/ISSUE_TEMPLATE/` | - |
 | PR | Template `.github/PULL_REQUEST_TEMPLATE.md` | - |
 | Code | Anglais uniquement | `const userId: string` |

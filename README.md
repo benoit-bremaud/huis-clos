@@ -51,7 +51,7 @@ pnpm dev
 
 1. **Créer une issue** GitHub avant tout développement
 2. **Créer une branche** : `type/issueId-description` (ex: `feat/42-add-auth`)
-3. **Commit** : `type(scope): subject` (ex: `feat(auth): add login`)
+3. **Commit** : `type(scope): subject`, `type(scope)!: subject` pour un breaking change (ex: `feat(auth): add login`)
 4. **Pull Request** avec template obligatoire
 5. **Merge** via Squash uniquement
 
