@@ -11,7 +11,7 @@ Pre-push review of the removal of the legacy password and JWT authentication (#5
 ## Adversarial review
 - Round 1 on `6219952`: Must 1 · Should 6 · Nice 2 · unverified 2 · Push gate: closed
 - Round 2 on `9953a05`: 5 fixed · 1 fixed pending the PR body (`Closes #63`) · 1 resolved (owner approval) · 1 partially fixed, raised to Must (`!` format missing at `AGENT.md:262, 542-543`, `README.md:54`) · Push gate: closed
-- Round 3 on the follow-up commit: see below
+- Round 3 on `5972be6`: round-2 Must fixed · new Must 0 · **Push gate: open**
 - Optional second review (owner's own account): not run (never a gate step)
 
 ## Pre-merge gate (head SHA 6219952 + fixes)
