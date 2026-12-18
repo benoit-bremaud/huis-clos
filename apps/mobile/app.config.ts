@@ -5,13 +5,10 @@ const config: ExpoConfig = {
   slug: 'huis-clos',
   version: '1.0.0',
   orientation: 'portrait',
+  // Native only: a web target needs react-native-web and its own config (#66)
+  platforms: ['ios', 'android'],
   icon: './src/assets/icon.png',
   userInterfaceStyle: 'light',
-  splash: {
-    image: './src/assets/splash.png',
-    resizeMode: 'contain',
-    backgroundColor: '#ffffff'
-  },
   assetBundlePatterns: ['**/*'],
   ios: {
     supportsTablet: true,
@@ -23,9 +20,6 @@ const config: ExpoConfig = {
       backgroundColor: '#ffffff'
     },
     package: 'app.huisclos.mobile'
-  },
-  web: {
-    favicon: './src/assets/favicon.png'
   },
   plugins: [
     'expo-router'
