@@ -65,7 +65,7 @@ build:
 # SAST and dependency vulnerabilities (Semgrep Community Edition, no login, metrics off)
 security:
     EIO_BACKEND=posix semgrep scan --config p/default --error --metrics=off --quiet apps/backend/src apps/mobile/src packages/shared/src
-    echo "security: NOTICE $(grep -c '^\[\[IgnoredVulns\]\]' osv-scanner.toml) known advisories waived (expiry in osv-scanner.toml, #66)"
+    echo "security: NOTICE $(grep -c '^\[\[IgnoredVulns\]\]' osv-scanner.toml) known advisories waived (reason and expiry in osv-scanner.toml)"
     osv-scanner scan source --lockfile pnpm-lock.yaml
 
 secrets:

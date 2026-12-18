@@ -5,13 +5,9 @@ const config: ExpoConfig = {
   slug: 'huis-clos',
   version: '1.0.0',
   orientation: 'portrait',
+  platforms: ['ios', 'android'],
   icon: './src/assets/icon.png',
   userInterfaceStyle: 'light',
-  splash: {
-    image: './src/assets/splash.png',
-    resizeMode: 'contain',
-    backgroundColor: '#ffffff'
-  },
   assetBundlePatterns: ['**/*'],
   ios: {
     supportsTablet: true,

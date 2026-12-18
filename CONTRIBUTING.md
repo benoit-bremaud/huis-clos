@@ -264,8 +264,9 @@ No GitHub Actions: every check runs on your machine (`justfile`, `lefthook.yml`)
 
 - A package with no test suite yet is listed in `no_tests_yet` (justfile) with its issue; the gate
   prints it on every run and fails once that package gains a test, so the entry must go.
-- Known dependency advisories are waived in `osv-scanner.toml` until 2027-01-31 (#66); any new one
-  fails `just check`.
+- A dependency advisory is fixed by upgrading the direct dependency; a `pnpm.overrides` entry in the
+  root `package.json` only when no direct bump fixes it. One that nothing fixes yet is waived in
+  `osv-scanner.toml` with its path, the reason and an expiry; any new one fails `just check`.
 - `just gate` has no doc-coverage counter (#68) nor E2E/smoke suite (#67) yet: it prints a
   `WARNING … not run` line for each, so every merge asks the owner until both land.
 

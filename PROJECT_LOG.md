@@ -2,6 +2,34 @@
 
 Chronological audit trail of decisions and milestones, complementing `git log`.
 
+## 2026-12-18 — Vulnerable dependencies upgraded (#66)
+
+- **Branch** `fix/66-upgrade-vulnerable-dependencies`. osv-scanner without waivers: 285 advisories
+  on 77 package versions before, 1 after.
+- **Decision (MCDA, upgrade scope)**: NestJS 11 + Expo SDK 58 (450/500) over NestJS 12 + Expo 58
+  (310, NestJS 12 is ESM-only and wants TypeScript 6) and in-range refresh + overrides only (210,
+  about 94 advisories left, SDK 51 and NestJS 10 out of support).
+- **Backend**: NestJS 10 → 11 (`common`, `core`, `platform-express`, `testing`, `cli`,
+  `schematics`), `@types/express` 4 → 5 (express 5 underneath).
+- **Mobile**: Expo SDK 51 → 58 (React Native 0.88.2, React 19.3, expo-router 58,
+  react-native-screens 4.31, plus the expo-router peers `react-native-safe-area-context`,
+  `expo-constants`, `expo-linking`, `@expo/metro-runtime`), i18next 23 → 27, react-i18next 14 → 18,
+  `@types/react` 19, `expo-module-scripts` 4 → 56; `@types/react-native` dropped (deprecated,
+  React Native ships its types). `app.config.ts`: `splash` removed (no longer in `ExpoConfig`, its
+  images were never committed) and `platforms: ['ios', 'android']` (`expo export` otherwise needs
+  `react-dom` and `react-native-web`).
+- **Overrides** (no direct bump fixes them): `glob@>=13 <14` → `^14.0.6`, `minimatch@>=10 <11` →
+  `^11.0.8`, and `@react-native-community/cli` → `^21.1.2` (an optional peer of React Native that
+  pnpm kept at 13.6.9, the CLI of React Native 0.74, with `fast-xml-parser` 4).
+- **Waivers** (`osv-scanner.toml`, 223 → 1 entry): only GHSA-c6wh-w8c3-cv3g remains, glob 7.2.3
+  via Jest 29 and `@babel/cli`, fixed only in glob 14 whose API Jest 29 cannot load (Jest 30 still
+  uses glob 10); dev tooling on trusted paths. Expiry 2027-06-30 (owner MCDA 410/500, over keeping
+  2027-01-31, 300, and forcing glob 14, 240).
+- **Left as is**: TypeScript 5.9 (TypeScript 7 is out of scope), Jest 29 (Jest 30 fixes nothing).
+- **Unlogged by #58**: PR #69 squash-merged as `564e6dc`; the SonarQube quality gate `huis-clos` was
+  applied on 2026-12-18: new-code coverage ≥ 80 %, new duplication ≤ 3 %, 0 new violations, 100 % new
+  hotspots reviewed.
+
 ## 2026-12-18 — Local CI replaces GitHub Actions (#58)
 
 - **Branch** `ci/58-local-just-gate`. Added `mise.toml` + `mise.lock` (node 22.24.0, pnpm 9.15.9,
