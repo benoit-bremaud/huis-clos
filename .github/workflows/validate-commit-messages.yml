@@ -36,7 +36,7 @@ jobs:
               MSG=$(echo "$commit" | sed 's/^[a-f0-9]* //')
 
               # Check if matches conventional commit format using grep -E (POSIX compatible)
-              if echo "$MSG" | grep -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?: .+' > /dev/null; then
+              if echo "$MSG" | grep -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+' > /dev/null; then
                 echo "✅ $MSG"
               else
                 echo "❌ Invalid commit message: $MSG"
