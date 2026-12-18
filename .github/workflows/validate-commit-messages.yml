@@ -40,7 +40,7 @@ jobs:
                 echo "✅ $MSG"
               else
                 echo "❌ Invalid commit message: $MSG"
-                echo "   Expected format: type(scope): subject"
+                echo "   Expected format: type(scope): subject (type(scope)!: subject for a breaking change)"
                 echo "   Examples:"
                 echo "     - feat(auth): add login feature"
                 echo "     - fix(profile): resolve avatar upload error"

@@ -17,8 +17,6 @@
   },
   "dependencies": {
     "@babel/runtime": "^7.28.6",
-    "@react-navigation/native": "^6.1.0",
-    "@react-navigation/native-stack": "^6.9.0",
     "expo": "^51.0.0",
     "expo-router": "^3.5.0",
     "i18next": "^23.10.0",

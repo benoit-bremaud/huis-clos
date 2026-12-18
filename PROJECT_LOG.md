@@ -11,13 +11,20 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
   `BCRYPT_ROUNDS` from `.env.example`. The app shows a placeholder home screen.
 - **Dependencies dropped**: backend `bcrypt`, `@nestjs/jwt`, `@nestjs/passport`, `passport`,
   `passport-jwt` (and their `@types`), `redis`, `@nestjs/platform-socket.io`, `@nestjs/websockets`;
-  mobile `axios` and `@react-native-async-storage/async-storage` (this makes #63 moot).
+  mobile `axios`, `@react-native-async-storage/async-storage` and the direct `@react-navigation/*`
+  deps (expo-router ships them) (this makes #63 moot).
 - **Decision (MCDA, mobile deps)**: drop `axios` and AsyncStorage (445/500) over keeping them
   (260/500): no remaining use, smaller attack surface; Phase 1 keys go to Keychain / Keystore.
 - **Docs**: README, `AGENT.md` stack line and `docs/mvp-scope.md` state that the legacy auth is
   removed and key-based identity (Phase 1) replaces it.
-- **Consequence**: the backend has no test left (`auth.service.spec.ts` went with the module);
-  coverage work stays tracked in #43–#48.
+- **Review fixes (pre-push)**: the stale JWT security rule in `AGENT.md` / `CONTRIBUTING.md`, the
+  now-dead issue bodies (`.github/ISSUE_TEMPLATE/issue-*body*.md`, `issue-4-body.md`), CORS
+  `credentials`, the unused `apiUrl` typings and the inline style of the home screen; a
+  `HealthController` unit test replaces the deleted `auth.service.spec.ts` as the backend's only test.
+- **Validators**: the Husky hook and the two title/commit workflows now accept the `!` breaking-change
+  marker (owner MCDA: 435/500 over dropping `!`, 395, and fixing the hook alone, 335). In a
+  worktree, `core.hooksPath` runs the main checkout's hooks, so a hook change is only live there
+  after merge. Workflow script injection and the duplicated format check go to #58.
 
 ## 2026-12-18 — Security and bug audit, backlog reshaped
 

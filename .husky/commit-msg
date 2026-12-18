@@ -13,7 +13,7 @@ else
   echo ""
   echo "❌ Invalid commit message: $COMMIT_MSG"
   echo ""
-  echo "Expected format: type(scope): subject"
+  echo "Expected format: type(scope): subject (type(scope)!: subject for a breaking change)"
   echo "Examples:"
   echo "  - feat(auth): add login feature"
   echo "  - fix(profile): resolve avatar upload error"

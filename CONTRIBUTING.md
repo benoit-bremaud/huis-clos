@@ -200,6 +200,7 @@ docs/15-update-api-documentation
 
 ```
 type(scope): subject
+type(scope)!: subject      # breaking change, with a BREAKING CHANGE: footer
 ```
 
 **Allowed types:** `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`
@@ -299,7 +300,7 @@ docs/
 - **NO** sensitive information in logs
 - **ALL** sensitive variables in `.env` (not tracked by Git)
 - **ALL** API keys in `.env.example` with example values
-- **JWT**: Reasonable expiration (15min access, 7 days refresh)
+- **Authentication**: the device key signs a single-use, short-lived nonce (see `docs/mvp-scope.md`, Phase 1)
 - **HTTPS**: Required in production
 - **CORS**: Restrictive configuration
 

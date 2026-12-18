@@ -16,8 +16,8 @@ Huis Clos est une application de messagerie et réseau social français, respect
 ### 1.2 Stack Technique
 - **Mobile** : React Native (Expo)
 - **Backend** : NestJS (Node.js + TypeScript)
-- **Base de données** : PostgreSQL + Redis
-- **Temps réel** : WebSocket (Socket.io)
+- **Base de données** : PostgreSQL + Redis (prévu, pas encore en place)
+- **Temps réel** : WebSocket (Socket.io) (prévu, pas encore en place)
 - **Authentification** : identité par clés (Phase 1, voir `docs/mvp-scope.md`) ; l'ancienne auth JWT a été supprimée (#57)
 
 ### 1.3 Structure du Monorepo
@@ -114,6 +114,7 @@ Feature/42-NewFeature        # Majuscule non autorisée
 ### 3.3 Format des Commits (Conventional Commits)
 ```
 type(scope): subject
+type(scope)!: subject      # breaking change, avec un footer BREAKING CHANGE:
 ```
 
 **Types autorisés :** `feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert`
@@ -402,7 +403,7 @@ type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'error';
 - **AUCUNE** information sensible dans les logs
 - **TOUTES** les variables sensibles dans `.env` (non tracké par Git)
 - **TOUTES** les clés d'API dans `.env.example` avec example values
-- **JWT** : Tokens avec expiration raisonnable (15min access, 7 jours refresh)
+- **Authentification** : signature d'un nonce à usage unique et de courte durée par la clé de l'appareil (voir `docs/mvp-scope.md`, Phase 1)
 - **HTTPS** : Obligatoire en production
 - **CORS** : Configuration restrictive
 

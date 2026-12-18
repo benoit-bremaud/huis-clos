@@ -26,7 +26,7 @@ jobs:
           else
             echo "❌ Invalid PR title format"
             echo ""
-            echo "Expected format: type(scope): subject"
+            echo "Expected format: type(scope): subject (type(scope)!: subject for a breaking change)"
             echo "Examples:"
             echo "  - feat(auth): implement jwt refresh token flow"
             echo "  - fix(profile): resolve avatar upload timeout"
