@@ -34,7 +34,7 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
   i18next 27 need Node 22), `react-dom` pinned to `19.3.0` (expo-router's web peers had pulled
   19.3.1), backend `@types/node` 22, the dead `web` block removed from `app.config.ts`. The glob
   waiver stays an `IgnoredVulns` entry, so a new advisory still fails, and its reason says it covers
-  this advisory on every glob < 14 path (owner MCDA 370/500 over a `PackageOverrides` entry
+  this advisory on every glob < 14.0.6 path (owner MCDA 370/500 over a `PackageOverrides` entry
   limited to glob 7.2.3, 360).
 - **Runtime smoke** (owner request, no mobile tests yet #44 nor E2E #67): `expo start --android`
   on the `bb_pixel` emulator (Android 14, API 34) with Expo Go 58.0.7 bundles 1313 modules and
