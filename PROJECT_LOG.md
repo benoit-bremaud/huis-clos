@@ -4,7 +4,7 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
 
 ## 2026-12-18 — Legacy password and JWT auth removed (#57)
 
-- **Branch** `refactor/57-remove-legacy-auth`. Deleted: backend `auth`, `users`, `profile` modules
+- **PR #65** (squash merge), branch `refactor/57-remove-legacy-auth`; also closes #63. Deleted: backend `auth`, `users`, `profile` modules
   (`AppModule` keeps `HealthModule` only); mobile auth feature, `AuthContext`, login, register and
   profile screens, `services/api`; every type in `packages/shared` (the package stays, exporting
   nothing until Phase 1); the `auth`, `profile`, `common` and `errors` i18n keys; `JWT_*` and
@@ -25,6 +25,11 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
   marker (owner MCDA: 435/500 over dropping `!`, 395, and fixing the hook alone, 335). In a
   worktree, `core.hooksPath` runs the main checkout's hooks, so a hook change is only live there
   after merge. Workflow script injection and the duplicated format check go to #58.
+- **Gate exception (owner, 2026-12-18)**: merged without `just gate` or attestation (none exists yet,
+  #58), with coverage below the floor (backend 100 % of one file, mobile and shared 0 %, #43–#48),
+  doc coverage not measured and no E2E suite. Green: tests, lint, typecheck, build, SonarQube
+  PASSED, gitleaks clean, adversarial review push gate open after 3 rounds. Owner MCDA: merge now
+  390/500 over waiting for #58 350/500. Same precedent as PRs #38, #52 and #54.
 
 ## 2026-12-18 — Security and bug audit, backlog reshaped
 
