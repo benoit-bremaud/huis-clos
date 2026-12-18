@@ -20,12 +20,26 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
   `react-dom` and `react-native-web`).
 - **Overrides** (no direct bump fixes them): `glob@>=13 <14` → `^14.0.6`, `minimatch@>=10 <11` →
   `^11.0.8`, and `@react-native-community/cli` → `^21.1.2` (an optional peer of React Native that
-  pnpm kept at 13.6.9, the CLI of React Native 0.74, with `fast-xml-parser` 4).
+  pnpm kept at 13.6.9, the CLI of React Native 0.74, with `fast-xml-parser` 4, from the existing
+  `node_modules`; with the override it is no longer installed).
 - **Waivers** (`osv-scanner.toml`, 223 → 1 entry): only GHSA-c6wh-w8c3-cv3g remains, glob 7.2.3
   via Jest 29 and `@babel/cli`, fixed only in glob 14 whose API Jest 29 cannot load (Jest 30 still
   uses glob 10); dev tooling on trusted paths. Expiry 2027-06-30 (owner MCDA 410/500, over keeping
   2027-01-31, 300, and forcing glob 14, 240).
-- **Left as is**: TypeScript 5.9 (TypeScript 7 is out of scope), Jest 29 (Jest 30 fixes nothing).
+- **Left as is**: TypeScript 5.9 and Jest 29, although Expo 58 expects TypeScript ~6.0.3 and Jest
+  ~30.5.2 (`expo install --check`): follow-up #70 (Jest 30 still pulls glob 10, so it fixes no
+  advisory). The ESLint toolchain still comes only from `expo-module-scripts` hoisting: #71. The
+  icon images `app.config.ts` references were never committed: #72.
+- **Review fixes (pre-push)**: root `engines.node` `>=22.13.0` (React Native 0.88, Expo 58,
+  i18next 27 need Node 22), `react-dom` pinned to `19.3.0` (expo-router's web peers had pulled
+  19.3.1), backend `@types/node` 22, the dead `web` block removed from `app.config.ts`. The glob
+  waiver stays an `IgnoredVulns` entry, so a new advisory still fails, and its reason says it covers
+  this advisory on every glob < 14 path (owner MCDA 370/500 over a `PackageOverrides` entry
+  limited to glob 7.2.3, 360).
+- **Runtime smoke** (owner request, no mobile tests yet #44 nor E2E #67): `expo start --android`
+  on the `bb_pixel` emulator (Android 14, API 34) with Expo Go 58.0.7 bundles 1313 modules and
+  shows the French home screen. Warnings only: the missing `icon.png` (#72) and no `scheme`
+  (needed once deep links ship).
 - **Unlogged by #58**: PR #69 squash-merged as `564e6dc`; the SonarQube quality gate `huis-clos` was
   applied on 2026-12-18: new-code coverage ≥ 80 %, new duplication ≤ 3 %, 0 new violations, 100 % new
   hotspots reviewed.

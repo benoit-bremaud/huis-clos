@@ -266,7 +266,9 @@ No GitHub Actions: every check runs on your machine (`justfile`, `lefthook.yml`)
   prints it on every run and fails once that package gains a test, so the entry must go.
 - A dependency advisory is fixed by upgrading the direct dependency; a `pnpm.overrides` entry in the
   root `package.json` only when no direct bump fixes it. One that nothing fixes yet is waived in
-  `osv-scanner.toml` with its path, the reason and an expiry; any new one fails `just check`.
+  `osv-scanner.toml` with its path, the reason and an expiry; any new one fails `just check`. A
+  waiver is per advisory: it also hides that advisory on any other path, so re-check it whenever
+  the dependency tree changes.
 - `just gate` has no doc-coverage counter (#68) nor E2E/smoke suite (#67) yet: it prints a
   `WARNING … not run` line for each, so every merge asks the owner until both land.
 

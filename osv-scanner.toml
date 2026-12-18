@@ -1,8 +1,8 @@
-# Waived advisories: none fixable today. Each entry names its path, why no upgrade fixes it and
-# its expiry; a new advisory fails `just check`. Remove an entry once its package is upgraded.
-# The #58 baseline (223 entries) was fixed by the upgrades of #66. Regenerate never: shrink only.
+# Waived advisories: only those no upgrade fixes without breaking a direct dependency today. Each
+# entry names its path, why no upgrade fixes it and its expiry (`effectiveUntil`); a new advisory
+# fails `just check`. Remove an entry once its package is upgraded. Regenerate never: shrink only.
 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
 effectiveUntil = 2027-06-30
-reason = "glob 7.2.3 via Jest 29 (@jest/reporters, jest-config, jest-runtime, test-exclude) and @babel/cli; fixed only in glob 14, whose API Jest 29 cannot load; dev tooling on trusted paths, never shipped (#66, owner decision 2026-12-18)"
+reason = "glob 7.2.3 via Jest 29 (@jest/reporters, jest-config, jest-runtime, test-exclude) and @babel/cli; fixed only in glob 14, whose API Jest 29 cannot load; dev tooling on trusted paths, never shipped. Per advisory: it also hides this advisory on any other glob < 14 path (#66, owner decisions 2026-12-18; follow-ups #70, #71)"
