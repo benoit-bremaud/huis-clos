@@ -4,9 +4,9 @@
 
 set shell := ["sh", "-eu", "-c"]
 
-# Packages with no test suite yet, as name:dir:issue (decision #58, MCDA option C). They are named
-# on every run and refused once they gain a test file, so an exemption cannot outlive its issue.
-no_tests_yet := "huis-clos-mobile:apps/mobile:#44 @huis-clos/shared:packages/shared:#47"
+# Packages with no test suite yet, as dir:issue (decision #58, MCDA option C). They are named on
+# every run and refused once they gain a test file, so an exemption cannot outlive its issue.
+no_tests_yet := "apps/mobile:#44 packages/shared:#47"
 
 default: check
 
@@ -31,25 +31,31 @@ lint:
 typecheck:
     pnpm -r run typecheck
 
+# The lockfile matches every package.json (what the deleted workflow's CI install enforced)
+deps:
+    pnpm install --frozen-lockfile --prefer-offline
+
 # Jest with coverage; each tested package enforces its 80 % floor in its jest config (#48)
 test:
     #!/bin/sh
     set -eu
-    exempt=""
+    rm -rf apps/*/coverage packages/*/coverage # `sonar` must never read a skipped package's old run
     filters=""
-    for e in {{no_tests_yet}}; do
-      name=${e%%:*} rest=${e#*:}; dir=${rest%%:*} issue=${rest#*:}
-      if find "$dir/src" \( -name '*.spec.ts' -o -name '*.spec.tsx' -o -name '*.test.ts' -o -name '*.test.tsx' \) | grep -q .; then
-        echo "test: $name has tests now, remove it from no_tests_yet in the justfile" >&2; exit 1
-      fi
-      echo "test: NOTICE $name has no test suite yet ($issue): not run, 0 % coverage in SonarQube"
-      exempt="$exempt $dir" filters="$filters --filter !$name"
-    done
     for pkg in apps/*/package.json packages/*/package.json; do
       dir=${pkg%/package.json}
-      case " $exempt " in *" $dir "*) continue ;; esac
-      jq -e '.scripts["test:coverage"]' "$pkg" > /dev/null || { echo "test: $dir has no test:coverage script" >&2; exit 1; }
-      grep -qs coverageThreshold "$dir"/jest.config.* || { echo "test: $dir has no coverageThreshold" >&2; exit 1; }
+      name=$(jq -r .name "$pkg")
+      issue=$(printf '%s\n' {{no_tests_yet}} | sed -n "s#^$dir:##p")
+      if [ -n "$issue" ]; then
+        # Jest's default testMatch: *.spec.* / *.test.* and __tests__/, anywhere outside node_modules
+        if find "$dir" -path "$dir/node_modules" -prune -o -type f \( -name '*.spec.*' -o -name '*.test.*' -o -path '*/__tests__/*' \) -print | grep -q .; then
+          echo "test: $name has tests now, remove $dir from no_tests_yet in the justfile" >&2; exit 1
+        fi
+        echo "test: NOTICE $name has no test suite yet ($issue): not run, 0 % coverage in SonarQube"
+        filters="$filters --filter !$name"
+        continue
+      fi
+      jq -e '.scripts["test:coverage"]' "$pkg" > /dev/null || { echo "test: $name has no test:coverage script" >&2; exit 1; }
+      grep -Eqs '^[[:space:]]*coverageThreshold[[:space:]]*:' "$dir"/jest.config.* || { echo "test: $name has no coverageThreshold in its jest config" >&2; exit 1; }
     done
     pnpm -r $filters run test:coverage
 
@@ -59,7 +65,7 @@ build:
 # SAST and dependency vulnerabilities (Semgrep Community Edition, no login, metrics off)
 security:
     EIO_BACKEND=posix semgrep scan --config p/default --error --metrics=off --quiet apps/backend/src apps/mobile/src packages/shared/src
-    echo "security: NOTICE $(grep -c '^\[\[IgnoredVulns\]\]' osv-scanner.toml) known advisories waived until 2027-01-31 (osv-scanner.toml, #66)"
+    echo "security: NOTICE $(grep -c '^\[\[IgnoredVulns\]\]' osv-scanner.toml) known advisories waived (expiry in osv-scanner.toml, #66)"
     osv-scanner scan source --lockfile pnpm-lock.yaml
 
 secrets:
@@ -70,24 +76,28 @@ conventions base="origin/main":
     sh scripts/check-conventions.sh {{quote(base)}}
 
 # L1 — pre-push (< 3 min)
-check: wiring lint typecheck test build security secrets conventions
+check: deps wiring lint typecheck test build security secrets conventions
 
-# SonarQube quality gate on a clean export of HEAD plus the coverage of `test` (needs SONAR_TOKEN)
+# SonarQube quality gate on HEAD, in place so the scanner reads git blame for new-code conditions,
+# with the coverage of the `test` run just before it (gate only, needs SONAR_TOKEN)
+[private]
 sonar:
     #!/bin/sh
     set -eu
     command -v sonar-scanner > /dev/null || { echo "sonar: sonar-scanner not on PATH (system tool, skill local-ci rule 2)" >&2; exit 1; }
     [ -n "${SONAR_TOKEN:-}" ] || { echo "sonar: SONAR_TOKEN is not set (global analysis token, skill infra-accounts)" >&2; exit 1; }
+    [ -z "$(git status --porcelain)" ] || { echo "sonar: the working tree has uncommitted changes, the analysis must match HEAD" >&2; exit 1; }
     dir=$(mktemp -d)
     trap 'rm -rf "$dir"' EXIT
-    git archive HEAD | tar -x -C "$dir"
+    reports=""
     for lcov in apps/*/coverage/lcov.info packages/*/coverage/lcov.info; do
       [ -f "$lcov" ] || continue
       pkg=${lcov%/coverage/lcov.info}
-      mkdir -p "$dir/$pkg/coverage"
-      sed "s#^SF:#SF:$pkg/#" "$lcov" > "$dir/$lcov" # jest writes paths relative to the package
+      out="$dir/$(printf '%s' "$pkg" | tr / -).info"
+      sed "s#^SF:#SF:$pkg/#" "$lcov" > "$out" # jest writes paths relative to the package
+      reports="$reports${reports:+,}$out"
     done
-    sonar-scanner -Dsonar.projectBaseDir="$dir" -Dsonar.qualitygate.wait=true
+    sonar-scanner -Dsonar.javascript.lcov.reportPaths="$reports" -Dsonar.qualitygate.wait=true
 
 # Ends with the attestation (ADR-0003): signed note and commit status `gate` on the SHA captured
 # before the first check, which must be pushed. Do not touch the tree meanwhile.
@@ -100,6 +110,9 @@ gate:
     git fetch --quiet origin main
     just check
     just sonar
+    # Pre-merge steps with no recipe yet (skill local-ci rule 5): the merge asks the owner meanwhile.
+    echo "gate: WARNING doc coverage not run (no counter yet, #68)"
+    echo "gate: WARNING E2E/smoke on the local prod build not run (no suite yet, #67)"
     sh scripts/attest.sh write gate "$head"
 
 # Merge a PR only when its exact head SHA carries the gate attestation (ADR-0003)

@@ -77,9 +77,7 @@ Navigate to: **Settings → Issues**
 
 ### Auto-assign
 
-Install and configure **Probot Auto Assign** app or use GitHub Actions:
-
-Recommended action: `actions/stale` for issue/PR management
+Install and configure the **Probot Auto Assign** app, or assign by hand (no GitHub Actions, see above).
 
 ## Labels Management
 

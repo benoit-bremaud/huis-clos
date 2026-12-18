@@ -1,5 +1,6 @@
 # Local CI toolchain (skill local-ci). `just setup` installs it; `mise.lock` pins the checksums.
-# System tools outside mise: sonar-scanner (just gate), ssh-keygen and gh (scripts/attest.sh).
+# System tools outside mise: sonar-scanner (just gate), ssh-keygen (scripts/attest.sh) and gh
+# (scripts/attest.sh, scripts/check-conventions.sh).
 [tools]
 node = "22.24.0"
 pnpm = "9.15.9"
@@ -8,6 +9,7 @@ lefthook = "2.3.3"
 gitleaks = "8.30.1"
 typos = "1.53.0"
 osv-scanner = "2.8.0"     # pnpm-lock.yaml
+jq = "1.8.2"              # justfile `test`
 "pipx:semgrep" = "1.189.0" # Semgrep Community Edition
 
 [settings]

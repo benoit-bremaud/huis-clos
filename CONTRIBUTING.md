@@ -214,7 +214,7 @@ fix(profile): resolve avatar upload timeout error
 docs(contributing): add branching policy documentation
 ```
 
-**Subject:** imperative, lowercase start, no final period, aim for 72 characters, 100 at most.
+**Subject:** imperative, no final period, aim for 72 characters, 100 at most.
 
 ### Pull Request Title
 
@@ -258,13 +258,15 @@ No GitHub Actions: every check runs on your machine (`justfile`, `lefthook.yml`)
 | Tier | Command | When | Runs |
 |------|---------|------|------|
 | L0 | `just fast` | pre-commit hook | gitleaks, ESLint and typos on the staged files |
-| L1 | `just check` | pre-push hook | wiring tests, lint, typos, typecheck, tests with coverage, build, Semgrep CE, osv-scanner, gitleaks on the full history, branch / commit / PR title conventions |
-| L2 | `mise x -- just gate` | before every merge, on the pushed head | `just check` + SonarQube quality gate on a clean export, then the signed attestation on the head SHA |
+| L1 | `just check` | pre-push hook | frozen-lockfile install, wiring tests, lint, typos, typecheck, tests with coverage, build, Semgrep CE, osv-scanner, gitleaks on the full history, branch / commit / PR title conventions |
+| L2 | `mise x -- just gate` | before every merge, on the pushed head | `just check` + SonarQube quality gate on the clean HEAD, then the signed attestation on the head SHA |
 
 - A package with no test suite yet is listed in `no_tests_yet` (justfile) with its issue; the gate
   prints it on every run and fails once that package gains a test, so the entry must go.
 - Known dependency advisories are waived in `osv-scanner.toml` until 2027-01-31 (#66); any new one
   fails `just check`.
+- `just gate` has no doc-coverage counter (#68) nor E2E/smoke suite (#67) yet: it prints a
+  `WARNING … not run` line for each, so every merge asks the owner until both land.
 
 ### Writing Tests
 

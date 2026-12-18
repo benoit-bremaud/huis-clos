@@ -25,10 +25,15 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
 - **Dependency advisories** (owner MCDA option D 405/500, over B red until fixed 375, C no scan
   340, A fix now 290): osv-scanner found 223 advisories in 55 packages (9 critical); all are
   waived in `osv-scanner.toml` until 2027-01-31 and fixed in #66; a new one fails `just check`.
-- **SonarQube**: `just sonar` scans a `git archive` export of HEAD with the coverage reports
-  (paths rewritten from package-relative), quality gate waited. Proposed to the owner, not
+- **SonarQube**: `just sonar` (gate only) scans the clean HEAD in place, so SonarQube reads git
+  blame for new-code conditions, with the coverage reports of `just test` (paths rewritten from
+  package-relative into a temp dir), quality gate waited. Proposed to the owner, not
   applied: a `huis-clos` gate with new-code coverage ≥ 80 %, duplication ≤ 3 %, 0 new violations,
   100 % hotspots reviewed, and overall coverage ≥ 80 % once #41 is done.
+- **Gate steps not run yet**: doc coverage (#68) and E2E/smoke on the local prod build (#67);
+  `just gate` prints a `WARNING … not run` line for each (skill local-ci rule 5), so every merge
+  asks the owner until both land. `just check` also runs a frozen-lockfile install (the deleted
+  CI's install refused a lockfile drift).
 - **Timings**: `just check` (L1) ≈ 20 s.
 - **Merge path** (owner MCDA option A 390/500 over a precursor PR 320): `attest.sh verify` reads
   `allowed_signers` and the hook reads `attest.sh` from `origin/main`, where neither exists yet, so
