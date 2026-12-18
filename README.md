@@ -15,9 +15,9 @@ Périmètre et phases : [docs/mvp-scope.md](docs/mvp-scope.md) · Diagrammes : [
 
 - **Mobile** : React Native (Expo)
 - **Backend** : NestJS (Node.js + TypeScript)
-- **Base de données** : PostgreSQL + Redis
-- **Temps réel** : WebSocket (Socket.io)
-- **Authentification** : JWT + refresh tokens (legacy, remplacé par l'authentification par clés — voir [docs/mvp-scope.md](docs/mvp-scope.md))
+- **Base de données** : PostgreSQL + Redis (prévu, pas encore en place)
+- **Temps réel** : WebSocket (Socket.io) (prévu, pas encore en place)
+- **Authentification** : l'ancienne authentification email/mot de passe + JWT a été supprimée (#57) ; l'identité par clés de la Phase 1 la remplace — voir [docs/mvp-scope.md](docs/mvp-scope.md)
 
 ## Démarrage Rapide
 
@@ -51,7 +51,7 @@ pnpm dev
 
 1. **Créer une issue** GitHub avant tout développement
 2. **Créer une branche** : `type/issueId-description` (ex: `feat/42-add-auth`)
-3. **Commit** : `type(scope): subject` (ex: `feat(auth): add login`)
+3. **Commit** : `type(scope): subject`, `type(scope)!: subject` pour un breaking change (ex: `feat(auth): add login`)
 4. **Pull Request** avec template obligatoire
 5. **Merge** via Squash uniquement
 

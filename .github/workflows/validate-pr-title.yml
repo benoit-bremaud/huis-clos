@@ -21,12 +21,12 @@ jobs:
           echo ""
 
           # Check if title matches conventional commit format using grep -E (POSIX compatible)
-          if echo "$PR_TITLE" | grep -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?: .+' > /dev/null; then
+          if echo "$PR_TITLE" | grep -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+' > /dev/null; then
             echo "✅ PR title is valid"
           else
             echo "❌ Invalid PR title format"
             echo ""
-            echo "Expected format: type(scope): subject"
+            echo "Expected format: type(scope): subject (type(scope)!: subject for a breaking change)"
             echo "Examples:"
             echo "  - feat(auth): implement jwt refresh token flow"
             echo "  - fix(profile): resolve avatar upload timeout"

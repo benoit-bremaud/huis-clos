@@ -2,6 +2,10 @@
 
 This document defines the architectural standards for Huis Clos.
 
+> **Note:** the `auth` examples below (bcrypt, JWT, `User` / `AuthTokens`) illustrate the legacy
+> email/password auth removed in #57; they are not the project structure. The rewrite of this
+> document and of its dependency rule is tracked in #60.
+
 ## Core Principles
 
 ### 1. Clean Architecture Layers
