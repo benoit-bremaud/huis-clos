@@ -2,6 +2,39 @@
 
 Chronological audit trail of decisions and milestones, complementing `git log`.
 
+## 2026-12-18 — Local CI replaces GitHub Actions (#58)
+
+- **Branch** `ci/58-local-just-gate`. Added `mise.toml` + `mise.lock` (node 22.24.0, pnpm 9.15.9,
+  just, lefthook, gitleaks, typos, osv-scanner, Semgrep CE), `justfile` (`setup`, `fast`, `check`,
+  `gate`, `merge`, plus `wiring`, `lint`, `typecheck`, `test`, `build`, `security`, `secrets`,
+  `conventions`, `sonar`), `lefthook.yml`, `scripts/` (`attest.sh`, `merge-pr.sh`,
+  `merge-body.sh`, `check-commit-msg.sh` from skill local-ci; `check-conventions.sh`,
+  `test-local-ci.sh`), `.github/allowed_signers`, `_typos.toml`, `osv-scanner.toml`.
+- **Removed**: the five workflows (the three `validate-*` interpolated the PR title, branch name and
+  commit messages into `run:`), Husky, commitlint and `.commitlintrc.json`, the root `test*`,
+  `sonar` and `quality` scripts, the Copilot section of `.github/GITHUB_SETTINGS.md`; the required
+  status check is now `gate`. `core.hooksPath` unset (it pointed at `.husky/_`).
+- **Commit format, one implementation** (owner MCDA 500/500 over commitlint + script, 260):
+  `scripts/check-commit-msg.sh` for the commit-msg hook, every commit of the branch and the PR
+  title; types `feat fix docs chore refactor test ci build perf`, open scope, `!` kept.
+- **Coverage (#48, config part of #43)**: `--passWithNoTests` removed; backend
+  `collectCoverageFrom` on all sources and an 80 % `coverageThreshold`. Packages without tests
+  (owner MCDA option C 430/500, over B warn-and-ask 405, D red 375, A write #44 now 360): mobile
+  (#44) and shared (#47) are listed in `no_tests_yet`, printed on every run, and `test` fails once
+  one of them gains a test file; every other package must have `test:coverage` and a threshold.
+- **Dependency advisories** (owner MCDA option D 405/500, over B red until fixed 375, C no scan
+  340, A fix now 290): osv-scanner found 223 advisories in 55 packages (9 critical); all are
+  waived in `osv-scanner.toml` until 2027-01-31 and fixed in #66; a new one fails `just check`.
+- **SonarQube**: `just sonar` scans a `git archive` export of HEAD with the coverage reports
+  (paths rewritten from package-relative), quality gate waited. Proposed to the owner, not
+  applied: a `huis-clos` gate with new-code coverage ≥ 80 %, duplication ≤ 3 %, 0 new violations,
+  100 % hotspots reviewed, and overall coverage ≥ 80 % once #41 is done.
+- **Timings**: `just check` (L1) ≈ 20 s.
+- **Merge path** (owner MCDA option A 390/500 over a precursor PR 320): `attest.sh verify` reads
+  `allowed_signers` and the hook reads `attest.sh` from `origin/main`, where neither exists yet, so
+  this PR runs `just gate` on its head and then merges once under an owner waiver; every later
+  brick merges through `mise x -- just merge <n>`.
+
 ## 2026-12-18 — Legacy password and JWT auth removed (#57)
 
 - **PR #65** (squash merge), branch `refactor/57-remove-legacy-auth`; also closes #63. Deleted: backend `auth`, `users`, `profile` modules

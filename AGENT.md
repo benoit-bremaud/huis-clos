@@ -74,7 +74,7 @@ huis-clos/
 2. Créer une branche temporaire depuis `main`
 3. Développer et committer (convention Angular)
 4. Pousser et créer une Pull Request
-5. Obtenir les validations (CI + Copilot Review)
+5. Obtenir les validations (CI locale : `just check`, puis `mise x -- just gate` sur le head)
 6. Merger via Squash
 7. Supprimer la branche temporaire
 
@@ -315,8 +315,8 @@ npm run quality
 ## 7. Revue de Code
 
 ### 7.1 Processus de Revue
-1. **Copilot Review** : Analyse automatique obligatoire
-2. **Checks CI** : Tous les checks doivent être verts
+1. **Revue locale** : revue adversariale avant chaque push
+2. **CI locale** : `mise x -- just gate` vert et attesté (statut `gate`) avant le merge
 3. **Review humaine** : Optionnelle (selon les paramètres GitHub)
 
 ### 7.2 Auto-Review par l'Agent
@@ -485,8 +485,9 @@ git fetch --prune
 # Installer les dépendances
 pnpm install
 
-# Installer les hooks Husky
-pnpm prepare
+# Outils épinglés et hooks git (lefthook)
+mise install
+mise x -- just setup
 ```
 
 ### 14.2 Développement
@@ -500,10 +501,8 @@ pnpm dev:mobile
 # Backend uniquement
 pnpm dev:backend
 
-# Lancer les tests
-pnpm test
-pnpm test:watch
-pnpm test:coverage
+# Lancer les tests (avec couverture)
+mise x -- just test
 
 # Lancer le lint
 pnpm lint
@@ -530,8 +529,7 @@ pnpm build
 ### 15.2 Outils
 - [ESLint](https://eslint.org/)
 - [Prettier](https://prettier.io/)
-- [Husky](https://typicode.github.io/husky/)
-- [Commitlint](https://commitlint.js.org/)
+- [just](https://just.systems/), [lefthook](https://lefthook.dev/), [mise](https://mise.jdx.dev/)
 
 ---
 
