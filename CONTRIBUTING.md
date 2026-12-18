@@ -19,7 +19,8 @@
 ### Prerequisites
 
 - [mise](https://mise.jdx.dev/) (pins Node.js, pnpm and every CI tool in `mise.toml`)
-- Git, with SSH commit signing for the gate attestation
+- Git, with SSH commit signing for the gate attestation, and `ssh-keygen`
+- [`gh`](https://cli.github.com/), logged in (`just check` reads the pull request title)
 - `sonar-scanner` and a `SONAR_TOKEN` for the self-hosted SonarQube (`just gate` only)
 
 ### Setting Up Development Environment

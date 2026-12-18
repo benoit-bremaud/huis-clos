@@ -3,22 +3,22 @@
 Pre-push review (`review-local --push`) of the local CI that replaces GitHub Actions (#58).
 
 - Date: 2026-12-18
-- Commit: 2d303a1 (round 1), fixes in the next commit
+- Commit: 2d303a1 (round 1), fixes in 541e078 (round 2)
 - Scope: branch diff `origin/main...HEAD`
 - Checks run: adversarial (fresh reviewer, 2 rounds) · design · docs · tests · security · correctness
-- Verdict: fix Must Have first (all applied in the fix commit) · Must 5 · Should 10 · Nice 5
+- Verdict: ship (every Must fixed in 541e078) · Must 5 · Should 10 · Nice 6
 
 ## Adversarial review (#236)
 
 - Round 1 on `2d303a1`: Must 3 · Should 8 · Nice 5 · unverified 3 · Push gate: closed
-- Round 2 on the fix commit: see the update below
+- Round 2 on `541e078`: 13 fixed · 0 not fixed · 0 regressed · new Must 0 · **Push gate: open** (1 new Nice: `gh` and `ssh-keygen` prerequisites, applied in the report commit)
 - Optional second review (owner's own account): not run (never a gate step)
 
 ## Pre-merge gate
 
 | Step | Result |
 |---|---|
-| 1 Tests | ✅ `just check` exit 0 on `2d303a1` (wiring 41 checks, backend Jest); re-run on the fix commit |
+| 1 Tests | ✅ `just check` exit 0 on `541e078` (deps up to date, wiring 60 checks, backend Jest 1 suite) |
 | 2 Coverage | backend 100 % (floor 80, enforced by `coverageThreshold`); mobile and shared exempt (#44, #47) · docs ⏸ no counter yet (#68) |
 | 3 SonarQube | ⏸ deferred to the pre-merge run (`just gate`) |
 | 4 Secrets | ✅ gitleaks clean on the full history · no tracked `.env` · diff read: nothing sensitive (the L0 test builds its token at run time) |
@@ -53,6 +53,7 @@ Pre-push review (`review-local --push`) of the local CI that replaces GitHub Act
 - `justfile` `security` `[design]` · expiry date hard-coded in the notice · points to the file (applied).
 - `scripts/check-conventions.sh` `[design]` · `main` tested twice, `mktemp -d` for one file · one block, `mktemp` (applied).
 - `lefthook.yml:8` `[adversarial]` · root `pnpm exec eslint` relies on hoisting · not applied: works today, `eslint` belongs to #30/#31.
+- `CONTRIBUTING.md:20` `[adversarial]` · prerequisites lacked `gh` (logged in) and `ssh-keygen`, both needed by `just check` · added.
 - `.github/allowed_signers` `[security]` · no `namespaces="local-ci,git"` · not applied: the file must match the shared trust-store format that `attest.sh` reads.
 
 ## ⚪ Disagree / Intentional
