@@ -17,7 +17,7 @@ Périmètre et phases : [docs/mvp-scope.md](docs/mvp-scope.md) · Diagrammes : [
 - **Backend** : NestJS (Node.js + TypeScript)
 - **Base de données** : PostgreSQL + Redis
 - **Temps réel** : WebSocket (Socket.io)
-- **Authentification** : JWT + refresh tokens (legacy, remplacé par l'authentification par clés — voir [docs/mvp-scope.md](docs/mvp-scope.md))
+- **Authentification** : l'ancienne authentification email/mot de passe + JWT a été supprimée (#57) ; l'identité par clés de la Phase 1 la remplace — voir [docs/mvp-scope.md](docs/mvp-scope.md)
 
 ## Démarrage Rapide
 

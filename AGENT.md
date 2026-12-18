@@ -18,7 +18,7 @@ Huis Clos est une application de messagerie et réseau social français, respect
 - **Backend** : NestJS (Node.js + TypeScript)
 - **Base de données** : PostgreSQL + Redis
 - **Temps réel** : WebSocket (Socket.io)
-- **Authentification** : JWT + refresh tokens
+- **Authentification** : identité par clés (Phase 1, voir `docs/mvp-scope.md`) ; l'ancienne auth JWT a été supprimée (#57)
 
 ### 1.3 Structure du Monorepo
 ```

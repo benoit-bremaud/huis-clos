@@ -8,6 +8,7 @@ export default function HomeScreen() {
   return (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
       <Text>{t('app.title')}</Text>
+      <Text>{t('app.welcome')}</Text>
     </View>
   );
 }

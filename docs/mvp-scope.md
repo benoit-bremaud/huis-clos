@@ -35,11 +35,11 @@ metadata as possible.
   acknowledges a warning (protects against key substitution by the directory).
 - Private keys and the local store key live in iOS Keychain / Android Keystore; uninstalling
   the app destroys them.
-- The existing email/password + JWT auth (`apps/backend` auth module) becomes legacy and is
-  replaced by key-based authentication: the server issues a single-use random nonce with a
+- The legacy email/password + JWT auth (`apps/backend` auth, users and profile modules, the
+  mobile auth screens and the matching `packages/shared` types) was removed in #57. Key-based
+  authentication replaces it: the server issues a single-use random nonce with a
   short expiry, the device signs `huis-clos-auth-v1 || nonce || connection id`, and the
-  server consumes the nonce on verification (no replay). The matching
-  `User.email` / `AuthTokens` types in `packages/shared` are legacy too.
+  server consumes the nonce on verification (no replay).
 
 ### Phase 2 — 1-1 E2E chat (Must)
 

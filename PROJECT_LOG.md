@@ -2,6 +2,36 @@
 
 Chronological audit trail of decisions and milestones, complementing `git log`.
 
+## 2026-12-18 — Legacy password and JWT auth removed (#57)
+
+- **Branch** `refactor/57-remove-legacy-auth`. Deleted: backend `auth`, `users`, `profile` modules
+  (`AppModule` keeps `HealthModule` only); mobile auth feature, `AuthContext`, login, register and
+  profile screens, `services/api`; every type in `packages/shared` (the package stays, exporting
+  nothing until Phase 1); the `auth`, `profile`, `common` and `errors` i18n keys; `JWT_*` and
+  `BCRYPT_ROUNDS` from `.env.example`. The app shows a placeholder home screen.
+- **Dependencies dropped**: backend `bcrypt`, `@nestjs/jwt`, `@nestjs/passport`, `passport`,
+  `passport-jwt` (and their `@types`), `redis`, `@nestjs/platform-socket.io`, `@nestjs/websockets`;
+  mobile `axios` and `@react-native-async-storage/async-storage` (this makes #63 moot).
+- **Decision (MCDA, mobile deps)**: drop `axios` and AsyncStorage (445/500) over keeping them
+  (260/500): no remaining use, smaller attack surface; Phase 1 keys go to Keychain / Keystore.
+- **Docs**: README, `AGENT.md` stack line and `docs/mvp-scope.md` state that the legacy auth is
+  removed and key-based identity (Phase 1) replaces it.
+- **Consequence**: the backend has no test left (`auth.service.spec.ts` went with the module);
+  coverage work stays tracked in #43–#48.
+
+## 2026-12-18 — Security and bug audit, backlog reshaped
+
+- **Read-only audit** of the legacy password/JWT auth found five critical defects: profile IDOR,
+  hard-coded JWT secret fallback, no refresh-token rotation or revocation, tokens in plain
+  AsyncStorage, no rate limiting on `/auth/*`; plus several bugs (profile PUT wipes `username`,
+  `parseInt('15m')` expiry, `navigate('Register')` outside expo-router, endless edit spinner).
+- **Decision (MCDA, owner)**: "A then B" — B (delete the legacy auth, then build key-based identity)
+  410/500, over A (audit-driven fixes first) 385/500 and C (patch in place) 315/500. The project is
+  not deployed, so nothing in production breaks.
+- **Backlog**: issues #57–#63 created (#57 remove legacy auth, #58 local just gate, #59 AGENTS.md,
+  #60 dependency rule and ADRs incl. profile design, #61 security spec, #62 log backfill, #63 axios);
+  epic #18 and #22–#28 closed as superseded; #29–#31, #40, #45, #46, #48 retargeted.
+
 ## 2026-10-24 — Transport security added to the MVP scope (#53)
 
 - **PR #54 merged** (`a2c1b18`) — `docs(mvp): add a transport-security section to the MVP scope`,
