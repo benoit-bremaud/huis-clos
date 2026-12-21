@@ -16,7 +16,7 @@ Périmètre et phases : [docs/mvp-scope.md](docs/mvp-scope.md) · Diagrammes : [
 - **Mobile** : React Native (Expo)
 - **Backend** : NestJS (Node.js + TypeScript)
 - **Base de données** : PostgreSQL + Redis (prévu, pas encore en place)
-- **Temps réel** : WebSocket (Socket.io) (prévu, pas encore en place)
+- **Temps réel** : WebSocket via le client réseau Rust (prévu, pas encore en place, ADR-0004)
 - **Authentification** : l'ancienne authentification email/mot de passe + JWT a été supprimée (#57) ; l'identité par clés de la Phase 1 la remplace — voir [docs/mvp-scope.md](docs/mvp-scope.md)
 
 ## Démarrage Rapide
