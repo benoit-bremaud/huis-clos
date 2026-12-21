@@ -25,26 +25,32 @@ sequenceDiagram
     Owner->>OD: Invite Carol
     OD->>K: GET Carol's KeyPackage
     K-->>OD: KeyPackage with identity binding
-    OD->>OD: Verify binding signature and match Carol's identity key
+    OD->>OD: Verify binding signature, compare Carol's identity key
     alt binding fails
         OD-->>Owner: Rejected, invite aborted
     else identity key differs from contact record
-        OD-->>Owner: Carol's key changed, review first (UC11)
-    else binding valid, key matches
-        OD-->>Owner: Carol's trust state, verify prompt if Unverified
+        OD->>OD: Mark Carol KeyChanged
+        OD-->>Owner: Carol's key changed, verify first (UC11), invite aborted
+    else binding valid, key matches or Carol unknown
+        OD->>OD: Record Carol's key as Unverified if unknown
+        OD-->>Owner: Carol's trust state, verify prompt if Unverified (UC2)
         OD->>DS: Commit (Add Carol) + Welcome
         DS->>MD: Commit
-        MD->>MD: Verify Carol's binding, record or compare her identity key
+        MD->>MD: Check Carol's binding (failure: leave circle with error)
+        MD->>MD: Record Carol's key on first sight, or mark KeyChanged if different
         DS->>ID: Welcome
-        ID->>ID: Verify every member's binding, record identity keys on first sight
+        ID->>ID: Check every member's binding (failure: reject Welcome)
+        ID->>ID: Record identity keys on first sight
     end
 ```
 
 ## Notes
 
-- Binding = XEdDSA signature by the identity key over `huis-clos-mls-binding-v1`, the account id,
-  the MLS signature public key and the ciphersuite (NFR-4).
-- A failed binding rejects the message; a valid binding with a different identity key is a key
-  change and blocks posting to the circle until reviewed (NFR-3, NFR-5).
+- Binding = XEdDSA signature by the identity key over the length-prefixed encoding of
+  `huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite
+  (NFR-4, NFR-12).
+- A failed binding rejects the message. A valid binding with a different identity key is
+  accepted into the group state and moves that contact to *KeyChanged*, which blocks posting to
+  the circle until verified (NFR-3, NFR-5). Members never diverge on the group state.
 - The Delivery Service cannot add a member: only a member's signed Commit can, and every device
   checks the binding of the added leaf.

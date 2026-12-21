@@ -3,7 +3,7 @@
 > **Feature**: issue #61 — [MVP scope](../../../mvp-scope.md)
 > **Source specs**: `docs/architecture/specs/security-e2e-threat-model.md` § TLS binding of key authentication
 > **Related ADRs**: ADR-0004
-> **Realises**: NFR-7, NFR-8, NFR-9, NFR-10 · **See also**: `02-component.md`
+> **Realises**: NFR-7, NFR-8, NFR-9, NFR-10, NFR-12 · **See also**: `02-component.md`
 
 ## Context
 
@@ -25,7 +25,7 @@ sequenceDiagram
     NC->>NC: Read exporter cb on its end of the connection
     NC->>A: Request challenge
     A-->>NC: Nonce (single use, short expiry)
-    NC->>NC: Sign "huis-clos-auth-v1" + nonce + cb with identity key
+    NC->>NC: Sign encoded "huis-clos-auth-v1", nonce, cb with identity key
     NC->>A: Account id, signature
     alt nonce valid and signature verifies with the server's cb
         A->>A: Consume nonce, mark connection authenticated
@@ -43,4 +43,6 @@ sequenceDiagram
   the victim's `cb`, which differs from the one of the attacker's own connection to the server.
 - The exporter is read where TLS terminates: the backend process (NFR-9), never a TLS-terminating
   proxy.
-- The signing key never leaves the device; the native core asks the secure key store to sign.
+- The signed payload uses the length-prefixed encoding of NFR-12.
+- The identity key never leaves the device. It signs in the app process (XEdDSA is not offered
+  by Android Keystore or the iOS Secure Enclave); Keychain / Keystore protect it at rest.

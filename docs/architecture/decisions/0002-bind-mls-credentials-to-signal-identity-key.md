@@ -29,15 +29,18 @@ join a circle in someone's name, and safety-number verification protects nothing
 - A: the Signal identity key is Curve25519 with XEdDSA signatures, which no MLS ciphersuite uses;
   it also reuses one key in two protocols.
 - C: trusts the directory, the attacker of this threat model.
-- Sensitivity: B stays first under any reasonable weights (465 with security at 55).
+- Sensitivity: with security 55, feasibility 20, hygiene 15, simplicity 10, B stays first (460
+  against A 360 and C 280).
 
 ## Decision
 
 Option B, chosen by the owner on 2026-12-21. Each LeafNode carries a `BasicCredential` holding
-the account id and an identity-binding extension: the identity public key and its XEdDSA
-signature over `huis-clos-mls-binding-v1 || account id || MLS signature public key ||
-ciphersuite`. KeyPackages, Adds, Updates and Welcomes are rejected when the binding fails, and
-an identity key that differs from the contact record is a key change (ADR-0001).
+the account id and an identity-binding extension (RFC 9420 private-use range): the identity
+public key and its XEdDSA signature over the length-prefixed encoding (spec NFR-12) of
+`huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite.
+A LeafNode whose binding fails is rejected; a valid binding whose identity key differs from the
+contact record is accepted into the group state and is a key change (ADR-0001), which blocks
+posting to the circle.
 
 ## Consequences
 

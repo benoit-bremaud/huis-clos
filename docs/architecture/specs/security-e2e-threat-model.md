@@ -5,7 +5,7 @@ to the TLS channel. Closes the three gaps of the 2026-12-18 audit (#61); replay 
 
 > **Scope**: [MVP scope](../../mvp-scope.md) § Threat model, § Transport security
 > **Related ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004
-> **Diagrams**: `diagrams/e2e-messaging/` — `01-use-case.md`, `02-component.md`,
+> **Diagrams**: `diagrams/e2e-messaging/` — `01-use-case.md`, `02-component.md`, `03-sequence.md`,
 > `03-sequence-authenticate.md`, `03-sequence-verify-contact.md`,
 > `03-sequence-add-circle-member.md`, `05-state-contact-trust.md`
 
@@ -19,31 +19,53 @@ providers are untrusted; the user's devices are trusted. This spec focuses on tw
 - **Curious relay**: the server runs the protocol honestly but records everything it sees to
   learn who talks to whom.
 
+## Accounts and signed payloads
+
+- **NFR-11** — An account id is 16 random bytes assigned by the server at registration and never
+  changed. The directory maps it to exactly one identity key for the life of the account. In the
+  MVP no legitimate event gives an existing account id a new identity key: losing or reinstalling
+  the device loses the account, and a new registration gets a new account id. The random handle
+  is for display and lookup only.
+- **NFR-12** — Every payload Huis Clos signs (key-auth answer, MLS identity binding) is encoded
+  in the TLS presentation language as in RFC 9420 §2.1.2: the label and variable-length fields
+  as `opaque<V>` vectors, the account id as 16 fixed bytes, the ciphersuite as `uint16`, the TLS
+  channel binding as 32 fixed bytes. No field boundary is left ambiguous.
+- The identity key signs in the app process (XEdDSA over Curve25519 is not offered by Android
+  Keystore or the iOS Secure Enclave); Keychain / Keystore keys protect it at rest.
+
 ## Key verification
 
-### Safety number and QR code
+### Safety number and QR codes
 
 - **NFR-1** — Each pair of contacts has a safety number: the libsignal displayable fingerprint
-  (60 digits) computed from both identity keys and both account ids, and the matching scannable
-  QR code. Scanning the other device's QR code, or comparing the 60 digits over a separate
-  channel, marks the contact *Verified*.
+  (60 digits) computed from both identity keys and both account ids, and its scannable QR form.
+  Scanning the other device's safety-number QR code, or comparing the 60 digits over a separate
+  channel, marks the contact *Verified*. A mismatch warns the user and changes nothing.
+- A **contact-card QR code** (UC3) carries an account id and its identity key. Scanning it in
+  person adds the contact as *Verified* (UC3 includes UC2). If the account is already a contact
+  with a different identity key, the card is rejected with a warning.
 - The safety number changes only when one of the two identity keys changes.
 
 ### Trust on first use (ADR-0001)
 
-- **NFR-2** — The first identity key the device learns for an account (pre-key bundle, QR code
-  or circle member list) is pinned in the local contact record as *Unverified*. The app shows
-  the trust state in the conversation and in every circle member list, and prompts the user to
-  verify at first contact and when they invite someone to a circle.
-- **NFR-3** — When a contact's identity key differs from the pinned one, the contact moves to
-  *KeyChanged* and the device refuses to send to that contact, in 1-1 and in every circle where
-  that contact is a member, until the user either acknowledges the change (back to *Unverified*
-  with the new key) or verifies the new safety number (*Verified*). A contact that was
-  *Verified* gets the stronger warning. Messages written while blocked are never sent silently.
+- **NFR-2** — The first identity key the device learns for an account from the server (pre-key
+  bundle, KeyPackage, circle member list) is pinned in the local contact record as *Unverified*.
+  The app shows the trust state in the conversation and in every circle member list, and prompts
+  the user to verify at first contact and when they invite someone to a circle.
+- **NFR-3** — When the server presents an identity key that differs from the pinned one for the
+  same account id, the contact moves to *KeyChanged*, remembering whether it was *Verified* (a
+  stronger warning if so). The device refuses to send to that contact, in 1-1 and in every circle
+  where the contact is a member. Only a successful safety-number verification of the new key
+  leaves *KeyChanged* (to *Verified*); the alternative is deleting the contact. Messages written
+  while blocked are never sent without a new user action.
+- **NFR-13** — An incoming message whose sender identity key differs from the pinned one moves
+  the contact to *KeyChanged*. The message is decrypted and kept on the device but not displayed
+  until the contact is *Verified* again; deleting the contact deletes it.
 - Trust states and transitions: `05-state-contact-trust.md`.
-- Verification is not mandatory: the first contact stays exposed to a malicious directory
+- Verification is not mandatory at first contact: it stays exposed to a malicious directory
   (RISK-1). Key transparency, which would let clients detect a substitution without meeting, is a
-  post-MVP study.
+  post-MVP study. When multi-device or encrypted backup ships, legitimate key changes appear and
+  NFR-3 must be revisited.
 
 ### MLS credential bound to the identity key (ADR-0002)
 
@@ -53,14 +75,14 @@ so each device has a separate MLS signature key pair (Ed25519, ciphersuite
 
 - **NFR-4** — Every MLS LeafNode carries:
   - a `BasicCredential` whose identity is the member's account id;
-  - an identity-binding extension holding the member's identity public key and an XEdDSA
-    signature by that identity key over
-    `huis-clos-mls-binding-v1 || account id || MLS signature public key || ciphersuite`.
-- **NFR-5** — A device accepts a LeafNode (KeyPackage before an Add, Add or Update in a Commit,
-  the ratchet tree of a Welcome) only if the binding signature verifies and the identity key in
-  it matches the device's contact record for that account. An unknown account is recorded on
-  first sight (NFR-2) and a mismatch is a key change (NFR-3). A failed binding signature rejects
-  the message.
+  - an identity-binding extension (RFC 9420 private-use range) holding the member's identity
+    public key and an XEdDSA signature by that identity key over the NFR-12 encoding of
+    `huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite.
+- **NFR-5** — A LeafNode whose binding signature fails is rejected: the inviter aborts the Add; a
+  member receiving it in a Commit or a Welcome does not process the message and leaves the circle
+  with an error. A LeafNode with a valid binding whose identity key differs from the contact
+  record is accepted into the group state and moves that contact to *KeyChanged* (NFR-3), which
+  blocks posting to the circle. An unknown account is recorded on first sight (NFR-2).
 - The inviter checks the invitee's KeyPackage before sending the Add; every other member checks
   it when processing the Commit; the invitee checks every leaf of the Welcome. Flow:
   `03-sequence-add-circle-member.md`.
@@ -93,15 +115,15 @@ Notes:
 ## TLS binding of key authentication (ADR-0004)
 
 The previous design signed a server-issued connection id, which is not bound to the TLS channel:
-an attacker who terminates the client's TLS (for example with a mis-issued certificate on an
+an attacker who terminates the client's TLS (for example with a wrongly issued certificate on an
 unpinned client) could relay the signed answer over its own connection.
 
 - **NFR-7** — The key-auth signature covers the TLS channel binding `tls-exporter` (RFC 9266):
-  `cb = TLS-Exporter("EXPORTER-Channel-Binding", "", 32)`, and the device signs
-  `huis-clos-auth-v1 || nonce || cb` with its identity key. The server computes `cb` on its own
-  end of the same TLS connection and rejects the answer when the values differ. The nonce stays
-  single-use with a short expiry and is consumed on verification. Flow:
-  `03-sequence-authenticate.md`.
+  `cb = TLS-Exporter("EXPORTER-Channel-Binding", "", 32)` (the TLS 1.3 exporter of RFC 8446
+  §7.5), and the device signs the NFR-12 encoding of `huis-clos-auth-v1`, the nonce and `cb`
+  with its identity key. The server computes `cb` on its own end of the same TLS connection and
+  rejects the answer when the values differ. The nonce stays single-use with a short expiry and
+  is consumed on verification. Flow: `03-sequence-authenticate.md`.
 - **NFR-8** — An authenticated session lives only as long as its TLS connection; a new connection
   authenticates again. Authentication never uses TLS 1.3 early data (0-RTT).
 - **NFR-9** — TLS terminates in the backend process, which reads the exporter. A load balancer in
@@ -110,17 +132,19 @@ unpinned client) could relay the signed answer over its own connection.
   through the TLS client of the Rust native core (rustls, `export_keying_material`), which also
   enforces TLS 1.3 only and the certificate pins with a backup pin. One code path on iOS and
   Android, independent of the platform TLS stack (Android exposes the exporter only from API 31).
+  This client ignores the system proxy and user-installed CA settings: the app does not work
+  behind an intercepting corporate proxy, by design.
 - The Android floor stays at API 29 (`mvp-scope.md` § Transport security). With TLS in the Rust
-  core, the platform stack no longer drives that floor; revisiting it is out of scope here.
-- To check during implementation: the rustls client must use a resumption store per connection
-  kind (NFR-6); the iOS platform API is not used, so its exporter support is irrelevant.
+  core, the platform stack no longer sets that floor; revisiting it is a separate decision.
+- To check during implementation: the rustls client keeps one resumption store per connection
+  kind (NFR-6).
 
 ## Accepted risks (MVP)
 
 | ID | Risk | Why accepted | Reduced by |
 |---|---|---|---|
-| RISK-1 | A malicious directory substitutes an identity key at first contact (TOFU) | Mandatory in-person verification would block adoption (ADR-0001) | NFR-1 to NFR-3; key transparency post-MVP |
-| RISK-2 | The key directory learns who starts a conversation with whom and who invites whom | Fetching a bundle without an account needs private contact discovery, out of MVP scope | Rate limiting of bundle fetches |
-| RISK-3 | The relay links a sealed-sender send to the sender's account by IP and timing | Hiding the IP needs network-level mixing, out of scope | NFR-6 removes the deterministic link |
+| RISK-1 | A malicious directory substitutes an identity key at first contact (TOFU) | Mandatory in-person verification would block adoption (ADR-0001) | NFR-1 to NFR-3, NFR-13; key transparency post-MVP |
+| RISK-2 | The key directory learns who starts a conversation with whom and who invites whom | Fetching a bundle without an account needs private contact discovery, out of MVP scope | None in the MVP; private contact discovery post-MVP |
+| RISK-3 | The relay links a sealed-sender send to the sender's account by IP and timing, and links the sends made over one unauthenticated connection to each other | Hiding the IP needs network-level mixing, out of scope | NFR-6 removes the deterministic link |
 | RISK-4 | Every component sees client IPs, connection times and traffic volume | Same as RISK-3 | Padding, hour rounding at rest |
 | RISK-5 | The Delivery Service sees circle membership and who posts, at exact times | Fan-out needs membership; hidden membership is a post-MVP study | Padding |

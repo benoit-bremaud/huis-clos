@@ -32,17 +32,21 @@ metadata as possible.
 ### Phase 1 — Key-based identity (Must)
 
 - On-device generation of a long-term identity key pair; no phone number or email required.
-- Account = public identity key + random handle; the private key never leaves the device.
+- Account = public identity key + random handle; the private key never leaves the device. The
+  server assigns each account a random 16-byte account id that never changes and maps to one
+  identity key for the life of the account (spec NFR-11).
 - Contact verification by QR code / safety number (libsignal fingerprint comparison); the app
   prompts it at first contact and when inviting to a circle, without making it mandatory
-  (ADR-0001).
+  (ADR-0001). A contact-card QR code scanned in person adds the contact as verified.
 - Upload of the Signal key bundle: signed EC pre-key, signed post-quantum (Kyber) pre-key,
   one-time pre-keys and a last-resort pre-key. Clients refill below a threshold; bundle
   fetches are rate-limited so an attacker cannot drain one-time pre-keys.
 - Trust on first use: a contact's identity key change blocks sending, in 1-1 and in shared
-  circles, until the user acknowledges a warning or verifies the new safety number (protects
-  against key substitution by the directory after first contact). A substitution at first
-  contact is an accepted risk (RISK-1); key transparency is a post-MVP study.
+  circles, and hides that contact's incoming messages until the user verifies the new safety
+  number; there is no "acknowledge" shortcut, since an account id never legitimately changes
+  key in the MVP (protects against key substitution by the directory after first contact). A
+  substitution at first contact is an accepted risk (RISK-1); key transparency is a post-MVP
+  study.
 - Private keys and the local store key live in iOS Keychain / Android Keystore; uninstalling
   the app destroys them.
 - The legacy email/password + JWT auth (`apps/backend` auth, users and profile modules, the
@@ -113,9 +117,11 @@ End-to-end encryption protects content; the client-server link must not let a
 man-in-the-middle read or tamper with anything else.
 
 - **TLS 1.3 only**, mandatory on every connection (REST and WebSocket). No plaintext
-  fallback, no downgrade to older TLS versions. Android's platform TLS stack only
-  negotiates TLS 1.3 from Android 10 (API 29), so the mobile app requires Android 10 or
-  later (`minSdkVersion` 29, to be set in the app config when the transport layer ships).
+  fallback, no downgrade to older TLS versions. The mobile app requires Android 10 or later
+  (`minSdkVersion` 29, to be set in the app config when the transport layer ships). That
+  floor was set on 2026-10-24 because Android's platform TLS stack only negotiates TLS 1.3
+  from API 29; since ADR-0004 TLS runs in the Rust native core instead, so the platform stack
+  no longer sets the floor, and revisiting it is a separate decision.
 - **Certificate pinning** in the mobile app, with a backup pin so a certificate can be
   rotated without locking users out. Pins and the rotation procedure are documented.
 - **TLS client in the native core**: every client-server connection runs through the Rust
@@ -144,4 +150,6 @@ UML diagrams: [`docs/architecture/diagrams/e2e-messaging/`](architecture/diagram
 - Code review passed, unit tests ≥ 80% coverage.
 - No plaintext content or private key ever reaches the server (asserted by tests).
 - No client-server connection works without TLS 1.3 and a valid pin (asserted by tests).
+- Key authentication fails when the signed channel binding differs from the server's, and an
+  MLS LeafNode with a failed identity binding is rejected (asserted by tests).
 - Documentation updated; test deployment validated.

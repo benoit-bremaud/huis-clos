@@ -28,7 +28,8 @@ and recipient.
 
 - B removes the deterministic link, not the statistical one (same IP, close timing).
 - C adds latency, battery drain and server load for a partial gain without network-level hiding.
-- Sensitivity: with protection 30 and cost 30, A edges ahead (355 against 350): the choice is close.
+- Sensitivity: with protection 30, cost 30, battery 20, operations 20, A edges ahead (380
+  against B 370): the choice is close.
 
 ## Decision
 
@@ -38,7 +39,8 @@ the authenticated connection.
 
 ## Consequences
 
-- RISK-3 (IP and timing correlation) stays accepted and listed in the spec.
+- RISK-3 (IP and timing correlation, and linking of sends made over one unauthenticated
+  connection) stays accepted and listed in the spec.
 - The native TLS client keeps a separate resumption store per connection kind.
 - The relay can link sends made over the same unauthenticated connection to each other, but not
   through the connection to an account.
