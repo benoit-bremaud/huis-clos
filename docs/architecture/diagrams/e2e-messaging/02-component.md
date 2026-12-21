@@ -1,6 +1,8 @@
 # Component diagram — e2e-messaging — blind-relay architecture
 
 > **Feature**: issue #37 — [MVP scope](../../../mvp-scope.md)
+> **Source specs**: `docs/architecture/specs/security-e2e-threat-model.md` (issue #61)
+> **Related ADRs**: ADR-0002, ADR-0003, ADR-0004
 
 ## Context
 
@@ -13,17 +15,17 @@ routing data). Does not cover media or backup (post-MVP).
 flowchart TB
     subgraph Mobile["apps/mobile (Expo)"]
         UI[Feature UI: identity / chat / circles]
-        Crypto["Crypto module (native, Rust)<br/>libsignal + OpenMLS"]
-        Store[("Encrypted local store<br/>keys, sessions, group state")]
-        Net[API / WebSocket client]
+        Crypto["Native core (Rust)<br/>libsignal + OpenMLS + identity binding"]
+        Store[("Encrypted local store<br/>keys, sessions, group state, contact trust")]
+        Net["Network client (Rust, rustls)<br/>TLS 1.3 only, pins, tls-exporter"]
         UI --> Crypto
-        UI --> Net
         Crypto --> Store
+        Crypto --> Net
     end
 
-    subgraph Backend["apps/backend (NestJS) — blind relay"]
-        Auth[Key auth<br/>nonce challenge, signed by device key]
-        Keys[Key directory<br/>public bundles, pre-keys]
+    subgraph Backend["apps/backend (NestJS) — blind relay, terminates TLS"]
+        Auth["Key auth<br/>nonce challenge signed with tls-exporter"]
+        Keys[Key directory<br/>public bundles, pre-keys, KeyPackages]
         Relay[Sealed-sender relay<br/>store-and-forward queues]
         DS[MLS Delivery Service<br/>ordering + fan-out]
         DB[("PostgreSQL<br/>ciphertext only")]
@@ -32,19 +34,26 @@ flowchart TB
         DS --> DB
     end
 
-    Net -- "challenge / signed response" --> Auth
-    Net -- "public key bundles (HTTPS, authenticated)" --> Keys
-    Net -- "padded sealed envelopes (HTTPS send unauthenticated + delivery token)" --> Relay
-    Relay -- "queued envelopes (WebSocket, authenticated recipient)" --> Net
-    Net -- "MLS handshake / application messages (authenticated)" --> DS
-    DS -- "fan-out (WebSocket)" --> Net
+    Net -- "authenticated connection: challenge / signed response" --> Auth
+    Net -- "authenticated connection: key bundles, KeyPackages" --> Keys
+    Net -- "separate unauthenticated connection: padded sealed envelopes + delivery token" --> Relay
+    Relay -- "authenticated connection: queued envelopes (WebSocket)" --> Net
+    Net -- "authenticated connection: MLS handshake / application messages" --> DS
+    DS -- "authenticated connection: fan-out (WebSocket)" --> Net
 ```
 
 ## Notes
 
 - Private keys and plaintext never cross the Mobile boundary; `Net` only carries ciphertext.
-- Every endpoint is authenticated by the key-auth session except the relay's send endpoint,
-  which accepts a delivery token instead so the sender stays hidden.
+- Every client-server connection runs through the Rust network client (ADR-0004), which enforces
+  TLS 1.3, the certificate pins and the `tls-exporter` channel binding of key authentication.
+- TLS terminates in the backend process (only a TCP pass-through load balancer in front), so the
+  server reads the same exporter as the device.
+- Sealed-sender sends use their own TLS connection, with no authentication and no TLS session
+  resumption shared with the authenticated connection (ADR-0003). The relay can still correlate
+  it with the authenticated connection by IP and timing (accepted, RISK-3).
 - The Delivery Service knows circle membership (accepted leak, see `mvp-scope.md`).
 - The relay stores recipient id, timestamp and padded ciphertext — not the sender (sealed sender).
+- The native core checks the identity binding of every MLS LeafNode (ADR-0002) and keeps the
+  contact trust state (`05-state-contact-trust.md`).
 - `packages/shared` holds only wire types (envelopes, DTOs), no crypto.

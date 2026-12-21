@@ -1,0 +1,47 @@
+# ADR-0002 — Bind MLS credentials to the Signal identity key
+
+- **Status**: accepted
+- **Date**: 2026-12-21
+- **Issue**: #61
+- **Spec**: `docs/architecture/specs/security-e2e-threat-model.md` § MLS credential bound to the identity key
+
+## Context
+
+Circles use MLS (OpenMLS), 1-1 chats use Signal (libsignal). If an MLS member's signature key is
+not tied to the identity key the user verified, the directory can substitute a KeyPackage and
+join a circle in someone's name, and safety-number verification protects nothing in circles.
+
+## Decision drivers
+
+- Security: a substituted MLS key must be detected (weight 40)
+- Feasibility with libsignal and OpenMLS (30)
+- Key hygiene: no key reused across protocols (20)
+- Simplicity (10)
+
+## Options considered
+
+| Option | Security | Feasibility | Hygiene | Simplicity | Total /500 |
+|---|---|---|---|---|---|
+| A — Reuse the Signal identity key as the MLS signature key | 5 | 1 | 1 | 5 | 300 |
+| B — Per-device Ed25519 MLS key, bound by an identity-key signature in a LeafNode extension, checked by every member | 5 | 4 | 5 | 3 | **450** |
+| C — MLS key published in the directory, no signed binding | 1 | 5 | 5 | 5 | 340 |
+
+- A: the Signal identity key is Curve25519 with XEdDSA signatures, which no MLS ciphersuite uses;
+  it also reuses one key in two protocols.
+- C: trusts the directory, the attacker of this threat model.
+- Sensitivity: B stays first under any reasonable weights (465 with security at 55).
+
+## Decision
+
+Option B, chosen by the owner on 2026-12-21. Each LeafNode carries a `BasicCredential` holding
+the account id and an identity-binding extension: the identity public key and its XEdDSA
+signature over `huis-clos-mls-binding-v1 || account id || MLS signature public key ||
+ciphersuite`. KeyPackages, Adds, Updates and Welcomes are rejected when the binding fails, and
+an identity key that differs from the contact record is a key change (ADR-0001).
+
+## Consequences
+
+- The identity-binding extension needs a private-use extension type in OpenMLS and a check in
+  the native core before any LeafNode is accepted.
+- Circle membership inherits the contact trust states: a member with a changed key blocks
+  posting to that circle until reviewed.

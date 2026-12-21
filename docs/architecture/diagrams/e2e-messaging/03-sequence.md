@@ -23,11 +23,12 @@ sequenceDiagram
         AD->>K: GET Bob's pre-key bundle
         K-->>AD: identity key, signed EC pre-key, signed Kyber pre-key, one-time pre-key
         AD->>AD: Verify pre-key signatures (abort on failure)
+        AD->>AD: Compare identity key with the pinned one (key change blocks, see 03-sequence-verify-contact)
         AD->>AD: PQXDH → session
     end
     AD->>AD: Double Ratchet encrypt + pad to bucket
     AD->>AD: Seal sender identity inside envelope
-    AD->>R: POST envelope (recipient = Bob, delivery token)
+    AD->>R: POST envelope (recipient = Bob, delivery token) over the unauthenticated connection
     R-->>AD: 202 Accepted
     BD->>R: Fetch queued envelopes
     R-->>BD: envelope
@@ -58,3 +59,6 @@ sequenceDiagram
 - The delivery token authorises the send without revealing the sender (Signal-style
   unidentified delivery).
 - Removing a member creates a new MLS epoch: removed members cannot decrypt later posts.
+- The sealed-sender POST uses a TLS connection separate from the authenticated one (ADR-0003);
+  fetching envelopes and posting to a circle use the authenticated connection
+  (`03-sequence-authenticate.md`, #61).
