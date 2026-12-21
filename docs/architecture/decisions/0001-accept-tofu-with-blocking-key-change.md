@@ -94,7 +94,7 @@ verification at first contact and at circle invite.
 
 - RISK-1 (first-contact substitution) is accepted and listed in the spec; a contact card scanned
   in person replaces a substituted pin.
-- The relay must issue sender certificates and the app pins the server's certificate key
+- The key directory must issue sender certificates and the app pins the server's certificate key
   (spec NFR-14).
 - The contact trust state machine (`05-state-contact-trust.md`) is a Phase 1 requirement.
 - A user whose contact changed keys must meet them or compare safety numbers over a separate

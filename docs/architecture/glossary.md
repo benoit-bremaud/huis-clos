@@ -17,11 +17,12 @@ Domain terms used in the conception documents, defined once. Started with the se
 | Epoch | Version of an MLS group's state and secrets; each Commit starts a new one | RFC 9420 |
 | Identity binding | XEdDSA signature by a member's identity key over their MLS signature key, carried in each MLS LeafNode | ADR-0002 |
 | Identity key | Long-term key pair generated on the device that identifies an account; the private half never leaves the device | `mvp-scope.md` § Phase 1 |
-| Key directory | Backend component that serves public key bundles, pre-keys and MLS KeyPackages | `02-component.md` |
+| Key directory | Backend component that serves public key bundles, pre-keys and MLS KeyPackages, and signs sender certificates | `02-component.md` |
 | KeyPackage | Signed MLS object a device publishes so others can add it to a group | RFC 9420 |
 | LeafNode | A member's entry in the MLS group tree: credential, signature key and extensions | RFC 9420 |
 | Native core | Rust module of the mobile app holding libsignal, OpenMLS and the TLS client | `02-component.md`, ADR-0004 |
 | Pre-key bundle | Public keys a device publishes so others can start a Signal session with it offline | `mvp-scope.md` § Phase 1 |
+| PublicMessage | MLS message framing that is signed but not encrypted, used for handshakes so the Delivery Service can check them | RFC 9420, NFR-15 |
 | Safety number | 60-digit fingerprint, also shown as a QR code, computed from two contacts' identity keys and account ids | libsignal, NFR-1 |
 | Sealed sender | Sending mode in which the relay learns the recipient but not the sender | `mvp-scope.md` § Phase 2 |
 | Sender certificate | Short-lived statement signed by the server binding an account id to its identity key, carried inside a sealed envelope | NFR-14, ADR-0001 |

@@ -103,7 +103,8 @@ so each device has a separate MLS signature key pair (Ed25519, ciphersuite
 - **NFR-5** — A LeafNode is valid only if its binding signature verifies and its identity key is
   the one the key directory serves for that account id (NFR-14): the binding alone proves
   possession of a key, not that it belongs to the account. An invalid LeafNode is rejected: the
-  inviter aborts the Add; the invitee rejects a Welcome containing one. A valid
+  inviter aborts the Add; the invitee rejects a Welcome containing one, and the circle owner
+  then removes the leaf of the member who never joined (UC8). A valid
   LeafNode whose identity key differs from the contact record is accepted into the group state
   and moves that contact to *KeyChanged* (NFR-3), which blocks posting to the circle. An unknown
   account is recorded on first sight (NFR-2). The directory lookup reveals nothing new: the
@@ -128,7 +129,7 @@ post-MVP; *accepted* = listed as a risk below.
 | Component | Sees | Mitigation |
 |---|---|---|
 | Key auth | Account id, client IP and connection times of every authenticated connection | Accepted (RISK-4) |
-| Key directory | Which account fetches whose pre-key bundle or KeyPackage, and when: the first contact and every circle invite | Accepted (RISK-2); private contact discovery deferred |
+| Key directory | Which account fetches whose pre-key bundle or KeyPackage, and when: the first contact and every circle invite; members' lookups of other members' keys when processing a Commit or Welcome; when each account renews its sender certificate | Accepted (RISK-2); private contact discovery deferred |
 | Sealed-sender relay | Recipient id, delivery token, padded size bucket, exact arrival time and IP of the sending connection; at rest: recipient id, hour-rounded timestamp, padded ciphertext | Kept: sealed sender over a separate unauthenticated connection (ADR-0003), size padding, deletion on acknowledgement, 30-day cap. Accepted: IP and timing correlation (RISK-3) |
 | MLS Delivery Service | Circle membership, group ids, epochs, which member posts or commits, the LeafNodes of handshake messages (public keys and account ids, NFR-15), exact time and size bucket of every message, fan-out targets | Kept: padding. Accepted: membership and authenticated posting (RISK-5); hidden membership deferred |
 | Any server component | Client IP, TLS SNI, traffic volume and timing | Accepted (RISK-4); network-level hiding out of scope |
