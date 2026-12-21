@@ -3,7 +3,7 @@
 > **Feature**: issue #61 — [MVP scope](../../../mvp-scope.md)
 > **Source specs**: `docs/architecture/specs/security-e2e-threat-model.md` § MLS credential bound to the identity key
 > **Related ADRs**: ADR-0001, ADR-0002
-> **Realises**: UC7, NFR-4, NFR-5 · **See also**: `03-sequence-verify-contact.md`
+> **Realises**: UC7, NFR-4, NFR-5, NFR-15 · **See also**: `03-sequence-verify-contact.md`
 
 ## Context
 
@@ -34,11 +34,13 @@ sequenceDiagram
     else binding valid, key matches or Carol unknown
         OD->>OD: Record Carol's key as Unverified if unknown
         OD-->>Owner: Carol's trust state, verify prompt if Unverified (UC2)
-        OD->>DS: Commit (Add Carol) + Welcome
+        OD->>DS: Commit (Add Carol, PublicMessage) + Welcome
+        DS->>DS: Check Carol's leaf: binding and key = directory key (invalid: refuse Commit)
+        DS->>DS: Order Commit at the current epoch
         DS->>MD: Commit
         MD->>K: GET Carol's identity key
         K-->>MD: Identity key
-        MD->>MD: Check binding and key = directory key (invalid: reject Commit, warn owner)
+        MD->>MD: Check binding and key = directory key again (invalid: leave circle with error)
         MD->>MD: Record Carol's key on first sight, or mark KeyChanged if different
         DS->>ID: Welcome
         ID->>K: GET members' identity keys
@@ -54,10 +56,12 @@ sequenceDiagram
   `huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite
   (NFR-4, NFR-12).
 - A leaf is valid only if its binding verifies and its key is the directory's for that account
-  id: a binding alone proves possession, not ownership (NFR-5, ADR-0001 decision 4). An invalid
-  leaf rejects the Commit for every member, so the group stays on its epoch. A valid leaf with a
-  different identity key is accepted and moves that contact to *KeyChanged*, which blocks
-  posting to the circle until verified (NFR-3). Members never diverge on the group state.
+  id: a binding alone proves possession, not ownership (NFR-5, ADR-0001 decision 4). The
+  Delivery Service refuses a Commit with an invalid leaf before ordering it, so the group never
+  moves to an invalid epoch (NFR-15); a member that still receives one leaves the circle with an
+  error (faulty or malicious server only). A valid leaf with a different identity key is
+  accepted and moves that contact to *KeyChanged*, which blocks posting to the circle until
+  verified (NFR-3). Members stay consistent as long as the directory answers them all the same.
 - The inviter got the KeyPackage from the directory, so its key is the directory's already.
   The other lookups reveal nothing new: the Delivery Service already sees membership.
 - The Delivery Service cannot add a member: only a member's signed Commit can, and every device

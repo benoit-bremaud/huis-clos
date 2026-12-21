@@ -42,14 +42,13 @@ metadata as possible.
   one-time pre-keys and a last-resort pre-key. Clients refill below a threshold; bundle
   fetches are rate-limited so an attacker cannot drain one-time pre-keys.
 - Trust on first use: a contact's identity key change blocks sending, in 1-1 and in shared
-  circles, and hides that contact's incoming messages until the user verifies the new safety
-  number; there is no "acknowledge" shortcut, since an account id never legitimately changes
-  key in the MVP (protects against key substitution by the directory after first contact). Only
-  the server attests a key change (key directory or server-signed sender certificate), so a
-  message sender or circle member cannot lock a contact out; comparing the old key's safety
-  number in person discards a false key (ADR-0001). A
-  substitution at first contact is an accepted risk (RISK-1); key transparency is a post-MVP
-  study.
+  circles, and hides that contact's incoming messages until the user compares safety numbers
+  in person or over a separate channel (matching the new key pins it, matching the old one
+  discards the false key) or scans the contact's card. There is no "acknowledge" shortcut,
+  since an account id never legitimately changes key in the MVP. Only the server attests a key
+  change (key directory or server-signed sender certificate), so a message sender or circle
+  member cannot lock a contact out (ADR-0001). A substitution at first contact is an accepted
+  risk (RISK-1); key transparency is a post-MVP study.
 - Private keys and the local store key live in iOS Keychain / Android Keystore; uninstalling
   the app destroys them.
 - The legacy email/password + JWT auth (`apps/backend` auth, users and profile modules, the
@@ -68,9 +67,9 @@ metadata as possible.
   the relay are unauthenticated and carry a delivery token derived from the recipient's
   profile key, shared only with contacts and revoked by rotating that key. The envelope carries
   a short-lived sender certificate signed by the server, which the recipient checks offline
-  (spec NFR-14). They travel over a
-  TLS connection separate from the authenticated one, with no shared session resumption
-  (ADR-0003); IP and timing correlation remains an accepted risk (RISK-3).
+  against the relay timestamp (spec NFR-14). Sends travel over a TLS connection separate from
+  the authenticated one, with no shared session resumption (ADR-0003); IP and timing
+  correlation remains an accepted risk (RISK-3).
 - Relay retention: envelopes deleted on acknowledgement, at most 30 days otherwise;
   timestamps rounded to the hour.
 - **Size padding**: ciphertexts are padded to fixed buckets to hide message length.
@@ -81,8 +80,10 @@ metadata as possible.
 - A circle is an **MLS group** (RFC 9420) via **OpenMLS**: add/remove members,
   forward secrecy and post-compromise security at group scale.
 - Each device has its own MLS signature key (Ed25519), bound to the account's identity key by
-  a signature carried in every LeafNode; every device checks that binding against its contact
-  record on invite, add, update and welcome (ADR-0002).
+  a signature carried in every LeafNode. A leaf is valid only if that binding verifies and its
+  key is the key directory's for the account; the Delivery Service checks it before ordering a
+  Commit (handshakes are `PublicMessage`) and every device checks it again on invite, add,
+  update and welcome (ADR-0002).
 - Encrypted **text posts** published to a circle, readable by current members only.
 - The server orders and fans out MLS handshake/application messages (Delivery Service role)
   without access to group secrets.

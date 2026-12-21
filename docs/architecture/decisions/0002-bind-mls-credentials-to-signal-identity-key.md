@@ -44,6 +44,26 @@ of a key, not that it belongs to the account. An invalid LeafNode is rejected; a
 identity key differs from the contact record is accepted into the group state and is a key
 change (ADR-0001), which blocks posting to the circle.
 
+## Follow-up decision — Commit carrying an invalid leaf
+
+Review found that members rejecting an already ordered Commit stay stuck on the old epoch, and
+that per-member directory lookups let a server split a circle.
+
+Drivers: group robustness (35), consistency between members (25), privacy (20), cost (20).
+
+| Option | Robustness | Consistency | Privacy | Cost | Total /500 |
+|---|---|---|---|---|---|
+| A — The Delivery Service checks leaves before ordering (handshakes as `PublicMessage`); members check again and leave with an error if a server cheats | 5 | 5 | 4 | 4 | **460** |
+| B — Members reject; the circle owner removes the member with a replacement Commit at the same epoch | 3 | 3 | 5 | 2 | 320 |
+| C — Accept and document the divergence | 1 | 1 | 5 | 5 | 260 |
+
+- A: the Delivery Service sees the LeafNodes of handshakes, i.e. public keys and account ids of
+  members it already knows.
+- Sensitivity: with privacy 40, robustness 25, consistency 20, cost 15, A still wins (445 against
+  B 365 and C 320).
+
+Option A, chosen by the owner on 2026-12-21 (spec NFR-15).
+
 ## Consequences
 
 - The identity-binding extension needs a private-use extension type in OpenMLS and a check in

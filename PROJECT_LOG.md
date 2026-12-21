@@ -5,7 +5,7 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
 ## 2026-12-21 — Security spec: key verification, metadata leaks, TLS binding (#61)
 
 - **Branch** `docs/61-key-verification-metadata-tls`, conception only. Added
-  `docs/architecture/specs/security-e2e-threat-model.md` (NFR-1 to NFR-14, RISK-1 to RISK-5),
+  `docs/architecture/specs/security-e2e-threat-model.md` (NFR-1 to NFR-15, RISK-1 to RISK-5),
   ADR-0001 to ADR-0005 (the repository's first ADRs), `glossary.md`, sequences
   `03-sequence-authenticate`, `03-sequence-verify-contact`, `03-sequence-add-circle-member`, state
   `05-state-contact-trust`; updated the use case (UC11), component and 1-1 sequence diagrams,
@@ -23,7 +23,9 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
     alone 350; found by the second adversarial round (a sender or circle member could otherwise
     lock a contact out for good). Matching the pinned key's safety number discards a false key.
   - ADR-0002: per-device Ed25519 MLS key bound by an identity-key signature 450/500, over reusing
-    the identity key 300 (no XEdDSA MLS ciphersuite) and an unbound directory key 340.
+    the identity key 300 (no XEdDSA MLS ciphersuite) and an unbound directory key 340. The
+    Delivery Service validates leaves before ordering a Commit (handshakes as `PublicMessage`)
+    460/500, over owner removal by a replacement Commit 320 and accepting divergence 260.
   - ADR-0003: sealed-sender sends over a separate unauthenticated connection 360/500, over
     accepting the correlation 340 (close: flips with protection 30, cost 30) and adding jitter and
     decoys 280. IP and timing correlation stays accepted (RISK-3).

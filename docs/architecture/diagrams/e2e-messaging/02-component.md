@@ -25,9 +25,10 @@ flowchart TB
 
     subgraph Backend["apps/backend (NestJS) — blind relay, terminates TLS"]
         Auth["Key auth<br/>nonce challenge signed with tls-exporter"]
-        Keys[Key directory<br/>public bundles, pre-keys, KeyPackages]
+        Keys["Key directory<br/>public bundles, pre-keys, KeyPackages,<br/>sender certificates"]
         Relay[Sealed-sender relay<br/>store-and-forward queues]
-        DS[MLS Delivery Service<br/>ordering + fan-out]
+        DS["MLS Delivery Service<br/>leaf validation, ordering + fan-out"]
+        DS --> Keys
         DB[("PostgreSQL<br/>ciphertext only")]
         Keys --> DB
         Relay --> DB
@@ -35,7 +36,7 @@ flowchart TB
     end
 
     Net -- "authenticated connection: challenge / signed response" --> Auth
-    Net -- "authenticated connection: key bundles, KeyPackages" --> Keys
+    Net -- "authenticated connection: key bundles, KeyPackages, own sender certificate (cached)" --> Keys
     Net -- "separate unauthenticated connection: padded sealed envelopes + delivery token" --> Relay
     Relay -- "authenticated connection: queued envelopes (WebSocket)" --> Net
     Net -- "authenticated connection: MLS handshake / application messages" --> DS
@@ -52,6 +53,11 @@ flowchart TB
 - Sealed-sender sends use their own TLS connection, with no authentication and no TLS session
   resumption shared with the authenticated connection (ADR-0003). The relay can still correlate
   it with the authenticated connection by IP and timing (accepted, RISK-3).
+- The key directory is the only authority on which identity key belongs to an account id: it
+  serves bundles and KeyPackages and signs the sender certificates the client caches and puts
+  inside sealed envelopes (ADR-0001 decision 4, spec NFR-14).
+- The Delivery Service checks every added or updated MLS leaf against the directory before
+  ordering a Commit (ADR-0002, spec NFR-15).
 - The Delivery Service knows circle membership (accepted leak, see `mvp-scope.md`).
 - The relay stores recipient id, timestamp and padded ciphertext — not the sender (sealed sender).
 - The native core checks the identity binding of every MLS LeafNode (ADR-0002) and keeps the

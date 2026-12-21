@@ -27,12 +27,12 @@ sequenceDiagram
         AD->>AD: PQXDH → session
     end
     AD->>AD: Double Ratchet encrypt + pad to bucket
-    AD->>AD: Seal sender identity inside envelope
+    AD->>AD: Seal sender identity and cached sender certificate inside envelope
     AD->>R: POST envelope (recipient = Bob, delivery token) over the unauthenticated connection
     R-->>AD: 202 Accepted
     BD->>R: Fetch queued envelopes
     R-->>BD: envelope
-    BD->>BD: Unseal sender, decrypt, unpad
+    BD->>BD: Unseal sender, check sender certificate against relay timestamp, decrypt, unpad
     BD->>R: ACK (relay deletes envelope)
     Bob->>BD: Read conversation
 ```
@@ -49,7 +49,7 @@ sequenceDiagram
     Alice->>AD: Publish post to circle
     AD->>AD: MLS encrypt (current epoch) + pad
     AD->>DS: POST application message (group id, epoch)
-    DS->>DS: Check epoch ordering
+    DS->>DS: Check epoch ordering (Commits: validate added or updated leaves first)
     DS->>MD: Fan-out to current members (WebSocket)
     MD->>MD: MLS decrypt with epoch secret
 ```
@@ -62,3 +62,6 @@ sequenceDiagram
 - The sealed-sender POST uses a TLS connection separate from the authenticated one (ADR-0003);
   fetching envelopes and posting to a circle use the authenticated connection
   (`03-sequence-authenticate.md`, #61).
+- The sender certificate is fetched over the authenticated connection, cached and renewed before
+  expiry; a certificate that fails, or whose key differs from the sender's identity key, drops
+  the message (spec NFR-14).

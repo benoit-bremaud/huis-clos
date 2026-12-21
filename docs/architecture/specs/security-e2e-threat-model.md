@@ -60,16 +60,21 @@ providers are untrusted; the user's devices are trusted. This spec focuses on tw
   and when they invite someone to a circle.
 - **NFR-14** — Only the server attests which identity key belongs to an account id (ADR-0001
   decision 4): the key directory, or a sender certificate. A sender certificate is signed by the
-  server's certificate key (pinned in the app), binds the account id to its identity key with a
-  short expiry, and travels inside the sealed envelope, so the recipient checks it without
-  asking the server anything. A message whose certificate fails, or whose certificate key differs
-  from the sender identity key of the decrypted Signal message, is dropped.
+  server's certificate key (pinned in the app, with a backup key for rotation like the TLS
+  pins), binds the account id to its identity key with a short expiry, and travels inside the
+  sealed envelope, so the recipient checks it without asking the server anything. The sender
+  fetches its own certificate over the authenticated connection, caches it and renews it before
+  expiry, never once per send. The recipient checks the expiry against the envelope's relay
+  timestamp (hour-rounded, one hour of slack), not the time of receipt, so messages queued while
+  the recipient was offline stay valid. A message whose certificate fails, or whose certificate
+  key differs from the sender identity key of the decrypted Signal message, is dropped.
 - **NFR-3** — When a server-attested identity key differs from the pinned one for the same
   account id, the contact moves to *KeyChanged*, remembering whether it was *Verified* (a
   stronger warning if so). The device refuses to send to that contact, in 1-1 and in every
   circle where the contact is a member. Only a safety-number verification leaves *KeyChanged*:
   matching the presented key pins it as *Verified*; matching the pinned key discards the
-  presented key and restores the previous state (the server lied). A contact card (NFR-1) or
+  presented key (the server lied) and marks the contact *Verified*, since the user has just
+  compared that key. A contact card (NFR-1) or
   deleting the contact are the other ways out. Messages written while blocked are never sent
   without a new user action.
 - **NFR-13** — An incoming message with a valid sender certificate whose identity key differs
@@ -98,12 +103,19 @@ so each device has a separate MLS signature key pair (Ed25519, ciphersuite
 - **NFR-5** — A LeafNode is valid only if its binding signature verifies and its identity key is
   the one the key directory serves for that account id (NFR-14): the binding alone proves
   possession of a key, not that it belongs to the account. An invalid LeafNode is rejected: the
-  inviter aborts the Add; every member rejects the Commit carrying it, so the group stays on its
-  epoch and the circle owner is warned; the invitee rejects a Welcome containing one. A valid
+  inviter aborts the Add; the invitee rejects a Welcome containing one. A valid
   LeafNode whose identity key differs from the contact record is accepted into the group state
   and moves that contact to *KeyChanged* (NFR-3), which blocks posting to the circle. An unknown
   account is recorded on first sight (NFR-2). The directory lookup reveals nothing new: the
   Delivery Service already sees circle membership (RISK-5).
+- **NFR-15** (ADR-0002) — Handshake messages (Commits, proposals) are sent as MLS
+  `PublicMessage`, and the Delivery Service checks every added or updated LeafNode against
+  NFR-5 before ordering a Commit; it refuses an invalid one, so the group never moves to an
+  invalid epoch. Members check again. A member that still receives an ordered Commit with an
+  invalid leaf (only a faulty or malicious server can cause it) leaves the circle with an error.
+  Members stay consistent as long as the directory gives every member the same answer; a server
+  that answers members differently can split a circle, which it could already do by withholding
+  messages (denial of service is out of scope).
 - The inviter checks the invitee's KeyPackage before sending the Add; every other member checks
   it when processing the Commit; the invitee checks every leaf of the Welcome. Flow:
   `03-sequence-add-circle-member.md`.
@@ -118,7 +130,7 @@ post-MVP; *accepted* = listed as a risk below.
 | Key auth | Account id, client IP and connection times of every authenticated connection | Accepted (RISK-4) |
 | Key directory | Which account fetches whose pre-key bundle or KeyPackage, and when: the first contact and every circle invite | Accepted (RISK-2); private contact discovery deferred |
 | Sealed-sender relay | Recipient id, delivery token, padded size bucket, exact arrival time and IP of the sending connection; at rest: recipient id, hour-rounded timestamp, padded ciphertext | Kept: sealed sender over a separate unauthenticated connection (ADR-0003), size padding, deletion on acknowledgement, 30-day cap. Accepted: IP and timing correlation (RISK-3) |
-| MLS Delivery Service | Circle membership, group ids, epochs, which member posts or commits, exact time and size bucket of every message, fan-out targets | Kept: padding. Accepted: membership and authenticated posting (RISK-5); hidden membership deferred |
+| MLS Delivery Service | Circle membership, group ids, epochs, which member posts or commits, the LeafNodes of handshake messages (public keys and account ids, NFR-15), exact time and size bucket of every message, fan-out targets | Kept: padding. Accepted: membership and authenticated posting (RISK-5); hidden membership deferred |
 | Any server component | Client IP, TLS SNI, traffic volume and timing | Accepted (RISK-4); network-level hiding out of scope |
 
 Notes:

@@ -25,8 +25,7 @@ stateDiagram-v2
     Unverified --> KeyChanged: server attests a different key / wasVerified = false
     KeyChanged --> KeyChanged: another different key / keep latest presented key
     KeyChanged --> Verified: presented key's safety number matches / pin it
-    KeyChanged --> Verified: pinned key's safety number matches [wasVerified] / discard presented key
-    KeyChanged --> Unverified: pinned key's safety number matches [not wasVerified] / discard presented key
+    KeyChanged --> Verified: pinned key's safety number matches / discard presented key
     KeyChanged --> Verified: contact card scanned in person / pin card key, warn
     Verified --> [*]: contact deleted
     Unverified --> [*]: contact deleted

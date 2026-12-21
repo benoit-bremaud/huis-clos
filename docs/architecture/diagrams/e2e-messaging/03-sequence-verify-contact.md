@@ -61,7 +61,7 @@ sequenceDiagram
         AD-->>Alice: Bob verified, send the held message?
         Alice->>AD: Send
     else pinned key's safety number matches
-        AD->>AD: Discard presented key and its kept messages, restore previous state
+        AD->>AD: Discard presented key and its kept messages, mark Bob Verified
         AD-->>Alice: The server presented a false key for Bob
     else neither matches
         AD-->>Alice: Bob stays KeyChanged (or Alice deletes him)

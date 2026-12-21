@@ -28,8 +28,8 @@ by its id, which `mvp-scope.md` did not define (only "public identity key + rand
 - B would move the trust model from "key changed for an account" to "handle now points to
   another account": a redesign for the same protection as ADR-0001 decision 2.
 - C needs a collision and squatting check on the server for no gain.
-- Sensitivity: with security 50, privacy 20, simplicity 15, fixed length 15, B wins (425 against
-  A 415).
+- Sensitivity: with security 50, privacy 20, simplicity 15, fixed length 15, B wins (435 against
+  A 400).
 
 ## Decision
 
