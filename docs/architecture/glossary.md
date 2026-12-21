@@ -5,7 +5,7 @@ Domain terms used in the conception documents, defined once. Started with the se
 
 | Term | Definition | Source |
 |---|---|---|
-| Account id | 16 random bytes assigned by the server at registration, never changed, mapped to one identity key for the life of the account; the random handle is for display | NFR-11 |
+| Account id | 16 random bytes assigned by the server at registration, never changed, mapped to one identity key for the life of the account; the random handle is for display | ADR-0005, NFR-11 |
 | Certificate pin | Expected server public key the app checks on every TLS connection; a backup pin allows rotation | `mvp-scope.md` § Transport security |
 | Circle | A small group sharing encrypted posts, implemented as an MLS group | `mvp-scope.md` § Phase 3 |
 | Commit | MLS message by a member that applies proposals (add, remove, update) and starts a new epoch | RFC 9420 |
@@ -24,6 +24,7 @@ Domain terms used in the conception documents, defined once. Started with the se
 | Pre-key bundle | Public keys a device publishes so others can start a Signal session with it offline | `mvp-scope.md` § Phase 1 |
 | Safety number | 60-digit fingerprint, also shown as a QR code, computed from two contacts' identity keys and account ids | libsignal, NFR-1 |
 | Sealed sender | Sending mode in which the relay learns the recipient but not the sender | `mvp-scope.md` § Phase 2 |
+| Sender certificate | Short-lived statement signed by the server binding an account id to its identity key, carried inside a sealed envelope | NFR-14, ADR-0001 |
 | TLS exporter | Value derived from the TLS session secrets (RFC 8446 §7.5); `tls-exporter` (RFC 9266) binds authentication to one TLS connection | ADR-0004 |
 | TOFU | Trust on first use: the first identity key seen for an account is accepted and pinned | ADR-0001 |
 | Welcome | MLS message that gives a newly added member the group state and secrets | RFC 9420 |

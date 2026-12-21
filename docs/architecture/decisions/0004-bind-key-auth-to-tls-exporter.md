@@ -44,9 +44,10 @@ Drivers: security (35), device reach (25), implementation cost (25), iOS / Andro
 - Sensitivity: with cost 40, security 30, reach 15, consistency 15, A wins (400 against 380).
 - The 2026-10-24 transport decision (`PROJECT_LOG.md`) rejected embedding Conscrypt (native
   dependency, extra attack surface) to reach TLS 1.3 on Android 6–9. That objection does not
-  carry over: rustls is memory-safe Rust compiled into the native core the app already ships
-  (libsignal, OpenMLS), so it adds no new native library boundary, and it is the only way here
-  to read the exporter on API 29–30.
+  carry over: rustls is compiled into the native core the app already ships (libsignal,
+  OpenMLS), so it adds no separate native library; its protocol logic is memory-safe Rust,
+  though its crypto provider (aws-lc-rs or ring) contains C and assembly. It is also the only
+  way here to read the exporter on API 29–30.
 
 ## Decision
 

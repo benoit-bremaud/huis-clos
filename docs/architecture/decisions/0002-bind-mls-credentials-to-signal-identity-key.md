@@ -38,9 +38,11 @@ Option B, chosen by the owner on 2026-12-21. Each LeafNode carries a `BasicCrede
 the account id and an identity-binding extension (RFC 9420 private-use range): the identity
 public key and its XEdDSA signature over the length-prefixed encoding (spec NFR-12) of
 `huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite.
-A LeafNode whose binding fails is rejected; a valid binding whose identity key differs from the
-contact record is accepted into the group state and is a key change (ADR-0001), which blocks
-posting to the circle.
+A LeafNode is valid only if the binding verifies and its identity key is the one the key
+directory serves for that account id (ADR-0001 decision 4): the binding alone proves possession
+of a key, not that it belongs to the account. An invalid LeafNode is rejected; a valid one whose
+identity key differs from the contact record is accepted into the group state and is a key
+change (ADR-0001), which blocks posting to the circle.
 
 ## Consequences
 

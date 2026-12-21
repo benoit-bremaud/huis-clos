@@ -316,7 +316,7 @@ docs/
 - **NO** sensitive information in logs
 - **ALL** sensitive variables in `.env` (not tracked by Git)
 - **ALL** API keys in `.env.example` with example values
-- **Authentication**: the device key signs a single-use, short-lived nonce bound to the TLS connection (`tls-exporter`, ADR-0004; see `docs/mvp-scope.md`, Phase 1)
+- **Authentication**: the identity key signs a single-use, short-lived nonce bound to the TLS connection (`tls-exporter`, ADR-0004; see `docs/mvp-scope.md`, Phase 1)
 - **TLS**: TLS 1.3 only, terminated in the backend (see `docs/mvp-scope.md` § Transport security)
 - **CORS**: Restrictive configuration
 

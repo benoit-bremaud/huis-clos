@@ -3,7 +3,7 @@
 > **Feature**: issue #61 — [MVP scope](../../../mvp-scope.md)
 > **Source specs**: `docs/architecture/specs/security-e2e-threat-model.md` § Key verification
 > **Related ADRs**: ADR-0001
-> **Realises**: UC2, UC11, NFR-1, NFR-3, NFR-13 · **See also**: `05-state-contact-trust.md`
+> **Realises**: UC2, UC11, NFR-1, NFR-3, NFR-13, NFR-14 · **See also**: `05-state-contact-trust.md`
 
 ## Context
 
@@ -48,19 +48,23 @@ sequenceDiagram
         AD->>S: GET Bob's pre-key bundle
         S-->>AD: Bundle with an identity key different from the pinned one
     else incoming message
-        S-->>AD: Envelope whose sender identity key differs from the pinned one
-        AD->>AD: Decrypt and keep the message hidden
+        S-->>AD: Sealed envelope
+        AD->>AD: Unseal, check sender certificate (invalid: drop the message)
+        AD->>AD: Certified key differs from the pinned one: decrypt, keep message hidden
     end
     AD->>AD: Mark Bob KeyChanged, block sending to Bob in 1-1 and circles
     Alice->>AD: Send message to Bob
     AD-->>Alice: Blocked, Bob's safety number changed, verify to continue
-    Alice->>AD: Verify Bob's new safety number (UC2)
-    alt fingerprints match
-        AD->>AD: Pin new key, mark Bob Verified, show kept messages
+    Alice->>AD: Compare safety numbers with Bob in person (UC2)
+    alt presented key's safety number matches
+        AD->>AD: Pin presented key, mark Bob Verified, show kept messages
         AD-->>Alice: Bob verified, send the held message?
         Alice->>AD: Send
-    else mismatch or Alice deletes Bob
-        AD-->>Alice: Bob stays KeyChanged, or is deleted with his kept messages
+    else pinned key's safety number matches
+        AD->>AD: Discard presented key and its kept messages, restore previous state
+        AD-->>Alice: The server presented a false key for Bob
+    else neither matches
+        AD-->>Alice: Bob stays KeyChanged (or Alice deletes him)
     end
 ```
 
@@ -68,7 +72,9 @@ sequenceDiagram
 
 - The key change is also detected from a circle LeafNode (`03-sequence-add-circle-member.md`);
   the review path is the same.
-- There is no "acknowledge" path: only verification leaves *KeyChanged* (ADR-0001 decision 2).
+- There is no "acknowledge" path: only verification leaves *KeyChanged* (ADR-0001 decision 2),
+  and only a server-attested key can enter it (decision 4, NFR-14).
+- Scanning Bob's contact card in person also leaves *KeyChanged* (pins the card key).
 - A held message goes out only after a new user action (NFR-3).
 - The safety number is a libsignal displayable fingerprint (60 digits) with a scannable QR form;
   reading the 60 digits over a separate channel is the alternative to scanning.

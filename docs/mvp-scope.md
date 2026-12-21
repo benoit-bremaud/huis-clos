@@ -25,7 +25,7 @@ metadata as possible.
 - **Security spec**: key verification, the full metadata-leak table, TLS binding and the list of
   accepted risks (RISK-1 to RISK-5) are in
   [`security-e2e-threat-model.md`](architecture/specs/security-e2e-threat-model.md)
-  (ADR-0001 to ADR-0004 in [`decisions/`](architecture/decisions/)).
+  (ADR-0001 to ADR-0005 in [`decisions/`](architecture/decisions/)).
 
 ## Phases (in order)
 
@@ -34,7 +34,7 @@ metadata as possible.
 - On-device generation of a long-term identity key pair; no phone number or email required.
 - Account = public identity key + random handle; the private key never leaves the device. The
   server assigns each account a random 16-byte account id that never changes and maps to one
-  identity key for the life of the account (spec NFR-11).
+  identity key for the life of the account (ADR-0005).
 - Contact verification by QR code / safety number (libsignal fingerprint comparison); the app
   prompts it at first contact and when inviting to a circle, without making it mandatory
   (ADR-0001). A contact-card QR code scanned in person adds the contact as verified.
@@ -44,7 +44,10 @@ metadata as possible.
 - Trust on first use: a contact's identity key change blocks sending, in 1-1 and in shared
   circles, and hides that contact's incoming messages until the user verifies the new safety
   number; there is no "acknowledge" shortcut, since an account id never legitimately changes
-  key in the MVP (protects against key substitution by the directory after first contact). A
+  key in the MVP (protects against key substitution by the directory after first contact). Only
+  the server attests a key change (key directory or server-signed sender certificate), so a
+  message sender or circle member cannot lock a contact out; comparing the old key's safety
+  number in person discards a false key (ADR-0001). A
   substitution at first contact is an accepted risk (RISK-1); key transparency is a post-MVP
   study.
 - Private keys and the local store key live in iOS Keychain / Android Keystore; uninstalling
@@ -63,7 +66,9 @@ metadata as possible.
   (forward secrecy and post-compromise security).
 - **Sealed sender**: the server delivers to a recipient without learning the sender. Sends to
   the relay are unauthenticated and carry a delivery token derived from the recipient's
-  profile key, shared only with contacts and revoked by rotating that key. They travel over a
+  profile key, shared only with contacts and revoked by rotating that key. The envelope carries
+  a short-lived sender certificate signed by the server, which the recipient checks offline
+  (spec NFR-14). They travel over a
   TLS connection separate from the authenticated one, with no shared session resumption
   (ADR-0003); IP and timing correlation remains an accepted risk (RISK-3).
 - Relay retention: envelopes deleted on acknowledgement, at most 30 days otherwise;

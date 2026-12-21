@@ -56,18 +56,46 @@ Drivers: security, no impersonation (40), no message loss (25), usability (20), 
 
 - Sensitivity: with no loss 40, security 25, usability 20, cost 15, A wins (425 against B 405).
 
+## Decision 4 — who may trigger a key change
+
+Review found that, with only verification leaving *KeyChanged*, anyone able to claim an account
+id (a message sender, a circle member committing a leaf bound to a key of their own) could lock
+a contact out for good: the real contact can never match a key they do not hold.
+
+Drivers: security, no forged lock-out (40), privacy (25), cost (20), usability (15). All options
+add a recovery exit: matching the *pinned* key's safety number discards the presented key.
+
+| Option | Security | Privacy | Cost | Usability | Total /500 |
+|---|---|---|---|---|---|
+| A — Any different key triggers a directory lookup; only the directory confirms | 4 | 2 | 4 | 4 | 350 |
+| B — Keep the triggers, add the recovery exit only | 2 | 5 | 5 | 3 | 350 |
+| C — Server-signed sender certificate in the sealed envelope; a circle leaf's key must be the directory's | 5 | 4 | 3 | 5 | **435** |
+
+- A: the lookup on an incoming message tells the server who sent it, defeating sealed sender.
+- B: the lock-out can be replayed at will.
+- C: a malicious server can still forge a certificate, as it can already substitute through the
+  directory (RISK-1); outsiders and circle members can no longer.
+- Sensitivity: with cost 40, security 25, privacy 20, usability 15, C still wins narrowly (400
+  against B 395 and A 360).
+
 ## Decision
 
-Decision 1 option A, decision 2 option B, decision 3 option B, chosen by the owner on
-2026-12-21. The first identity key seen from the server is pinned as *Unverified* (a contact-card
+Decision 1 option A, decision 2 option B, decision 3 option B and decision 4 option C, chosen by
+the owner on 2026-12-21. Only the server attests which identity key belongs to an account id:
+the key directory, or a server-signed sender certificate inside the sealed envelope. The first identity key seen from the server is pinned as *Unverified* (a contact-card
 QR scanned in person pins it as *Verified*). A different key for the same account id moves the
-contact to *KeyChanged*: sending is blocked, incoming messages are kept hidden, and only a
-safety-number verification (or deleting the contact) leaves the state. The app prompts
+contact to *KeyChanged*: sending is blocked and incoming messages are kept hidden. Only a
+safety-number verification leaves the state: of the presented key (pin it) or of the pinned key
+(discard the presented one); a contact card scanned in person or deleting the contact are the
+other ways out. The app prompts
 verification at first contact and at circle invite.
 
 ## Consequences
 
-- RISK-1 (first-contact substitution) is accepted and listed in the spec.
+- RISK-1 (first-contact substitution) is accepted and listed in the spec; a contact card scanned
+  in person replaces a substituted pin.
+- The relay must issue sender certificates and the app pins the server's certificate key
+  (spec NFR-14).
 - The contact trust state machine (`05-state-contact-trust.md`) is a Phase 1 requirement.
 - A user whose contact changed keys must meet them or compare safety numbers over a separate
   channel to talk again; with no legitimate key change in the MVP, this should be rare.

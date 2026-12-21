@@ -36,10 +36,14 @@ sequenceDiagram
         OD-->>Owner: Carol's trust state, verify prompt if Unverified (UC2)
         OD->>DS: Commit (Add Carol) + Welcome
         DS->>MD: Commit
-        MD->>MD: Check Carol's binding (failure: leave circle with error)
+        MD->>K: GET Carol's identity key
+        K-->>MD: Identity key
+        MD->>MD: Check binding and key = directory key (invalid: reject Commit, warn owner)
         MD->>MD: Record Carol's key on first sight, or mark KeyChanged if different
         DS->>ID: Welcome
-        ID->>ID: Check every member's binding (failure: reject Welcome)
+        ID->>K: GET members' identity keys
+        K-->>ID: Identity keys
+        ID->>ID: Check every leaf's binding and directory key (invalid: reject Welcome)
         ID->>ID: Record identity keys on first sight
     end
 ```
@@ -49,8 +53,12 @@ sequenceDiagram
 - Binding = XEdDSA signature by the identity key over the length-prefixed encoding of
   `huis-clos-mls-binding-v1`, the account id, the MLS signature public key and the ciphersuite
   (NFR-4, NFR-12).
-- A failed binding rejects the message. A valid binding with a different identity key is
-  accepted into the group state and moves that contact to *KeyChanged*, which blocks posting to
-  the circle until verified (NFR-3, NFR-5). Members never diverge on the group state.
+- A leaf is valid only if its binding verifies and its key is the directory's for that account
+  id: a binding alone proves possession, not ownership (NFR-5, ADR-0001 decision 4). An invalid
+  leaf rejects the Commit for every member, so the group stays on its epoch. A valid leaf with a
+  different identity key is accepted and moves that contact to *KeyChanged*, which blocks
+  posting to the circle until verified (NFR-3). Members never diverge on the group state.
+- The inviter got the KeyPackage from the directory, so its key is the directory's already.
+  The other lookups reveal nothing new: the Delivery Service already sees membership.
 - The Delivery Service cannot add a member: only a member's signed Commit can, and every device
   checks the binding of the added leaf.

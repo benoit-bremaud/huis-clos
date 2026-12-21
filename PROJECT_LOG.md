@@ -5,8 +5,8 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
 ## 2026-12-21 — Security spec: key verification, metadata leaks, TLS binding (#61)
 
 - **Branch** `docs/61-key-verification-metadata-tls`, conception only. Added
-  `docs/architecture/specs/security-e2e-threat-model.md` (NFR-1 to NFR-13, RISK-1 to RISK-5),
-  ADR-0001 to ADR-0004 (the repository's first ADRs), `glossary.md`, sequences
+  `docs/architecture/specs/security-e2e-threat-model.md` (NFR-1 to NFR-14, RISK-1 to RISK-5),
+  ADR-0001 to ADR-0005 (the repository's first ADRs), `glossary.md`, sequences
   `03-sequence-authenticate`, `03-sequence-verify-contact`, `03-sequence-add-circle-member`, state
   `05-state-contact-trust`; updated the use case (UC11), component and 1-1 sequence diagrams,
   `mvp-scope.md`, and the auth and TLS lines of README, AGENT.md and CONTRIBUTING.md.
@@ -17,7 +17,11 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
     verification 375 and key transparency 335. Leaving *KeyChanged* only by safety-number
     verification 450, over acknowledge 300 and delete-and-re-add 350 (no legitimate key change in
     the MVP). Incoming messages from a changed key kept hidden until verified 420, over a warning
-    banner 380 and rejection 340.
+    banner 380 and rejection 340. Only the server attests a key change (key directory or a
+    server-signed sender certificate in the sealed envelope; a circle leaf's key must be the
+    directory's) 435/500, over directory lookups 350 (they reveal the sender) and a recovery exit
+    alone 350; found by the second adversarial round (a sender or circle member could otherwise
+    lock a contact out for good). Matching the pinned key's safety number discards a false key.
   - ADR-0002: per-device Ed25519 MLS key bound by an identity-key signature 450/500, over reusing
     the identity key 300 (no XEdDSA MLS ciphersuite) and an unbound directory key 340.
   - ADR-0003: sealed-sender sends over a separate unauthenticated connection 360/500, over
@@ -27,8 +31,8 @@ Chronological audit trail of decisions and milestones, complementing `git log`.
     connection id 350 and mTLS 300; exporter from a rustls client in the Rust native core 425/500,
     over raising the floor to API 31 395 (Android exposes `exportKeyingMaterial` only from API 31)
     and binding only where supported 300. TLS terminates in the backend process.
-  - Account id = 16 random bytes assigned by the server, immutable 430/500, over a device-chosen
-    id 405 and a hash of the identity key 400.
+  - ADR-0005: account id = 16 random bytes assigned by the server, immutable 430/500, over a
+    device-chosen id 405 and a hash of the identity key 400.
 - **Consequences**: the Android API 29 floor no longer comes from the platform TLS stack (kept,
   to revisit separately); the app ignores system proxies and user CAs; signed payloads use
   RFC 9420 length-prefixed encoding.
